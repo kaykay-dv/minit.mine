@@ -10,7 +10,7 @@ Built for meetings that need clear outcomes without heavy workspace software. It
 
 ## Run it
 
-[https://github.com/kaykay-dv/minit.mine/releases](Download the latest release). 
+[Download the latest release](https://github.com/kaykay-dv/minit.mine/releases) and unzip into a working directory of your choice.  
 
 No build step or server is required. Open `index.html` in a current browser, or serve this folder with any static file server, e.g. 
 
