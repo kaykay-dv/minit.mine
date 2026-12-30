@@ -6,6 +6,8 @@ Minutes are a title, date, participants, and agenda items (TOPs). Select text to
 
 Open `index.html` in a current browser, or serve this folder with any static file server. See `README.md` for usage.
 
+Share links pack the whole note into the URL fragment (`#z…` gzip or `#u…` uncompressed). See `SHARE.md` for the Markdown shape, base64url encoding, size limits, and how the app opens a share.
+
 ## Minimalistic UI Principles & Mandatory Pre-Change Gate
 
 All UI, UX, and feature changes must preserve clarity, restraint, and ease of use. Every addition should justify its visual and cognitive cost.

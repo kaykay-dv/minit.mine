@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.2.1">
+<meta name="version" content="0.2.2">
 <title>minit mine</title>
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-/FOAHXkdYLsrtFB1sfbsnXGZJV3yjWZBLx0bBYrva2A='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-eLXrBgIne+zmKid3WSN2sXi3TDthnrwE2VnJ+egFskw='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -18,7 +18,9 @@
       catch (_) { document.documentElement.replaceChildren(); }
     }
     document.documentElement.dataset.theme =
-      localStorage.getItem("zenminits.theme") || "light";
+      localStorage.getItem("minitmine.theme")
+      || localStorage.getItem("zenminits.theme")
+      || "light";
   } catch (_) { document.documentElement.dataset.theme = "light"; }
 </script>
 <style>
@@ -1264,34 +1266,86 @@
 
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
-const LS_KEY = "zenminits.v1";
-const LS_LIB_KEY = "zenminits.v2"; // library of all minutes
-const OLD_LS_KEY = "zenminutes.v1"; // pre-rename storage, migrated on load
-const THEME_KEY = "zenminits.theme";
-const SHARE_WARN_KEY = "zenminits.shareWarned.v3";
-const SETTINGS_KEY = "zenminits.settings.v1";
+const LS_KEY = "minitmine.v1";
+const LS_LIB_KEY = "minitmine.v2"; // library of all minutes
+const OLD_LS_KEY = "zenminits.v1"; // pre-rename storage, migrated on load
+const OLDER_LS_KEY = "zenminutes.v1"; // older pre-rename storage, migrated on load
+const OLD_LS_LIB_KEY = "zenminits.v2";
+const THEME_KEY = "minitmine.theme";
+const OLD_THEME_KEY = "zenminits.theme";
+const SHARE_WARN_KEY = "minitmine.shareWarned.v3";
+const OLD_SHARE_WARN_KEY = "zenminits.shareWarned.v3";
+const SETTINGS_KEY = "minitmine.settings.v1";
+const OLD_SETTINGS_KEY = "zenminits.settings.v1";
 
 /* ------------------------------------------------------------
    IndexedDB — minutes, PDF settings, share-warning flag.
    The theme key stays in localStorage: it is read synchronously
    before first paint.
    ------------------------------------------------------------ */
-const DB_NAME = "zenminits";
+const DB_NAME = "minitmine";
+const OLD_DB_NAME = "zenminits";
 const DB_VERSION = 1;
 const DB_STORE = "kv";
 let shareWarnSkipped = false;
 let dbPromise = null;
 
 function cloneData(value){ return structuredClone(value); }
-function openDb(){
+function openDbNamed(name){
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    let created = false;
+    const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
+      created = true;
       const database = req.result;
       if (!database.objectStoreNames.contains(DB_STORE)) database.createObjectStore(DB_STORE);
     };
+    req.onsuccess = () => resolve({ database: req.result, created });
+    req.onerror = () => reject(req.error);
+  });
+}
+function idbGetFrom(database, key){
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(DB_STORE, "readonly");
+    const req = tx.objectStore(DB_STORE).get(key);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+  });
+}
+function idbSetTo(database, key, value){
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("idb abort"));
+  });
+}
+async function migrateOldDb(database){
+  try {
+    const existing = await Promise.all([
+      idbGetFrom(database, "library"),
+      idbGetFrom(database, "settings"),
+      idbGetFrom(database, "shareWarned"),
+    ]);
+    if (existing.some(value => value != null)) return;
+    const opened = await openDbNamed(OLD_DB_NAME);
+    if (opened.created){
+      opened.database.close();
+      try { indexedDB.deleteDatabase(OLD_DB_NAME); } catch(_){}
+      return;
+    }
+    for (const key of ["library", "settings", "shareWarned"]){
+      const value = await idbGetFrom(opened.database, key);
+      if (value != null) await idbSetTo(database, key, value);
+    }
+    opened.database.close();
+  } catch(_){}
+}
+function openDb(){
+  return openDbNamed(DB_NAME).then(async opened => {
+    await migrateOldDb(opened.database);
+    return opened.database;
   });
 }
 function db(){
@@ -1301,27 +1355,18 @@ function db(){
   return dbPromise;
 }
 function idbGet(key){
-  return db().then(database => new Promise((resolve, reject) => {
-    const tx = database.transaction(DB_STORE, "readonly");
-    const req = tx.objectStore(DB_STORE).get(key);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  }));
+  return db().then(database => idbGetFrom(database, key));
 }
 function idbSet(key, value){
-  return db().then(database => new Promise((resolve, reject) => {
-    const tx = database.transaction(DB_STORE, "readwrite");
-    tx.objectStore(DB_STORE).put(value, key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error("idb abort"));
-  }));
+  return db().then(database => idbSetTo(database, key, value));
 }
 function clearLegacyLibrary(){
   try {
     localStorage.removeItem(LS_LIB_KEY);
+    localStorage.removeItem(OLD_LS_LIB_KEY);
     localStorage.removeItem(LS_KEY);
     localStorage.removeItem(OLD_LS_KEY);
+    localStorage.removeItem(OLDER_LS_KEY);
   } catch(_){}
 }
 const els = {
@@ -2201,13 +2246,13 @@ function serializeDocument(){
     const b = blocksMD($(".body", top));
     return `## ${topTitle}\n\n${b}`.trim();
   });
-  return `<!--zenminits id="${id}" updated="${updated}"-->\n# ${title}\n\n${meta ? meta + "\n\n" : ""}${tops.join("\n\n")}\n`;
+  return `<!--minitmine id="${id}" updated="${updated}"-->\n# ${title}\n\n${meta ? meta + "\n\n" : ""}${tops.join("\n\n")}\n`;
 }
 
 function parseDocument(md){
   let raw = (md || "").replace(/\r\n?/g, "\n");
   let id = null, updatedAt = null;
-  const head = raw.match(/^<!--\s*zenminits\s+id="([^"]+)"(?:\s+updated="(\d+)")?\s*-->\s*\n?/);
+  const head = raw.match(/^<!--\s*(?:minitmine|zenminits|zenminutes|zenedit)\s+id="([^"]+)"(?:\s+updated="(\d+)")?\s*-->\s*\n?/);
   if (head){
     if (isUuid(head[1])) id = head[1];
     if (head[2]) updatedAt = Number(head[2]) || null;
@@ -4202,7 +4247,10 @@ const THEMES = [
 function applyTheme(id, announce = false){
   const theme = THEMES.find(t => t.id === id) || THEMES[0];
   document.documentElement.dataset.theme = theme.id;
-  try { localStorage.setItem(THEME_KEY, theme.id); } catch(_){}
+  try {
+    localStorage.setItem(THEME_KEY, theme.id);
+    localStorage.removeItem(OLD_THEME_KEY);
+  } catch(_){}
   const label = t("theme_" + theme.id);
   const title = t("themeTitle", { label });
   [els.theme, els.themeLib].forEach(btn => {
@@ -4298,13 +4346,13 @@ async function loadPersistedSettings(){
     let migrated = false;
     if (parsed == null){
       try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
+        const raw = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(OLD_SETTINGS_KEY);
         if (raw){ parsed = JSON.parse(raw); migrated = true; }
       } catch(_){}
     }
     if (warned == null){
       try {
-        if (localStorage.getItem(SHARE_WARN_KEY) === "1"){ warned = true; migrated = true; }
+        if ((localStorage.getItem(SHARE_WARN_KEY) || localStorage.getItem(OLD_SHARE_WARN_KEY)) === "1"){ warned = true; migrated = true; }
       } catch(_){}
     }
     if (settingsEpoch !== epoch) return;
@@ -4317,7 +4365,9 @@ async function loadPersistedSettings(){
     }
     try {
       localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem(OLD_SETTINGS_KEY);
       localStorage.removeItem(SHARE_WARN_KEY);
+      localStorage.removeItem(OLD_SHARE_WARN_KEY);
     } catch(_){}
   } catch(_){}
 }
@@ -4906,14 +4956,14 @@ function savePendingShare(){
 }
 function readLegacyLibrary(){
   try {
-    const rawLib = localStorage.getItem(LS_LIB_KEY);
+    const rawLib = localStorage.getItem(LS_LIB_KEY) || localStorage.getItem(OLD_LS_LIB_KEY);
     if (rawLib){
       const parsed = JSON.parse(rawLib);
       if (parsed && Array.isArray(parsed.docs)){
         return { docs: parsed.docs, currentId: parsed.currentId || null };
       }
     }
-    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem(OLD_LS_KEY);
+    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem(OLD_LS_KEY) || localStorage.getItem(OLDER_LS_KEY);
     if (raw){
       const entry = makeEntry(parseDocument(raw));
       return { docs: [entry], currentId: entry.id };
