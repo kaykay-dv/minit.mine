@@ -1,3 +1,7 @@
+0.2.1: Version label links to the repository
+- The muted version label in the minutes library is centered and links to the Git repository in a new tab.
+- The label still reads the version from the HTML meta tag, stays visible when the library is open including the small-screen drawer, and stays hidden when printing.
+
 0.2.0: Library version label
 - The open minutes library, including the small-screen drawer, shows the current version as a muted label at the bottom, read from the HTML meta tag.
 - The label stays out of the minutes and header, and is hidden when printing.

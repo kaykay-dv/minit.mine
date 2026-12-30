@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.2.0">
+<meta name="version" content="0.2.1">
 <title>minit mine</title>
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-/FOAHXkdYLsrtFB1sfbsnXGZJV3yjWZBLx0bBYrva2A='; script-src-attr 'none'; style-src 'sha256-/x/9IzWS2yd+7J8e7MxL+9h2fT+8PrFHal3ZwNiuTLI='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-/FOAHXkdYLsrtFB1sfbsnXGZJV3yjWZBLx0bBYrva2A='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -367,9 +367,13 @@
   /* Mobile-only: theme lives in the library drawer */
   .lib-tools{display:none}
   #libVersion{
-    flex:none;margin:0;padding:10px 4px 0;
+    flex:none;display:block;margin:0;padding:10px 4px 0;
     font-family:var(--sans);font-size:11px;line-height:1.3;
     color:var(--muted);letter-spacing:.02em;user-select:none;
+    text-align:center;text-decoration:none;
+  }
+  #libVersion:hover, #libVersion:focus-visible{
+    color:var(--ink-soft);text-decoration:underline;text-underline-offset:2px;
   }
 
 
@@ -1094,7 +1098,7 @@
     <div class="lib-tools">
       <button type="button" class="icon-btn" id="themeBtnLib" title="Theme" aria-label="Switch theme" data-i18n-aria="themeAria"></button>
     </div>
-    <p id="libVersion"></p>
+    <a id="libVersion" href="https://github.com/kaykay-dv/minit.mine" target="_blank" rel="noopener noreferrer"></a>
   </aside>
 </div>
 
