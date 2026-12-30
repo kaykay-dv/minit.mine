@@ -8,7 +8,7 @@ Open `index.html` in a current browser, or serve this folder with any static fil
 
 ## Versioning
 
-This project uses [Semantic Versioning 2.0.0](https://semver.org/). The current version starts at `0.1.0`.
+The version should be changed following the rules of semantic versioning (https://semver.org/). The current version starts at `0.1.0`.
 
 The version is the HTML meta tag in `index.html`:
 
@@ -17,6 +17,8 @@ The version is the HTML meta tag in `index.html`:
 ```
 
 Keep that tag as the single source of the version number. Record each version in `CHANGES.md`.
+
+Whenever `index.html` is changed, depending on what has changed, the version has to be changed as well. Only change the version if `index.html` has changed, not for other files in the repository.
 
 `0.y.z` is initial development: anything may change. After `1.0.0`, increment MAJOR for incompatible changes, MINOR for backward-compatible features, and PATCH for backward-compatible fixes. Do not modify a released version in place.
 
