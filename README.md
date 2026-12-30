@@ -2,6 +2,8 @@
 
 A single-file WYSIWYG Markdown editor for fast meeting minutes. Notes stay in the browser; you can share a full document as a link.
 
+**Demo (GitHub Pages):** [https://kaykay-dv.github.io/minit.mine/](https://kaykay-dv.github.io/minit.mine/)
+
 ## What it does
 
 Minutes are organized as a title, date, participants, and agenda items (**TOPs**). You type in a WYSIWYG view; the app serializes everything as Markdown under the hood. Select text to tag it **Important**, **Decision**, **Todo**, or **Link**. `@name` mentions are added to the participant list.
