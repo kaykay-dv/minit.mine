@@ -1,3 +1,7 @@
+0.3.0: Share privacy
+- Opening a share reads the fragment, then removes it from the address bar. The note stays in memory until Save; a reload in the same tab restores it from session storage, not from IndexedDB.
+- Sharing copies the link and leaves the sharing tab on its previous URL. The warning dialog hides the raw link until asked, and the page sends no referrer.
+
 0.2.2: App identifier minitmine
 - Storage keys, the IndexedDB name, and the share Markdown comment now write `minitmine` instead of the older `zenminits` name.
 - Existing notes, settings, theme, and share links that still use `zenminits` or `zenminutes` continue to open and are migrated on load. The share parser also accepts `zenedit`.
