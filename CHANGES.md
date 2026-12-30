@@ -1,3 +1,7 @@
+0.4.0: Keep notes locally when printing
+- The Print dialog has a "Keep notes locally" checkbox, off by default.
+- Checking it leaves the note in this browser after printing. If it stays unchecked, only the current note is removed from local storage after the print dialog closes. Cancelling Print leaves the note unchanged, and other notes in the library stay.
+
 0.3.0: Share privacy
 - Opening a share reads the fragment, then removes it from the address bar. The note stays in memory until Save; a reload in the same tab restores it from session storage, not from IndexedDB.
 - Sharing copies the link and leaves the sharing tab on its previous URL. The warning dialog hides the raw link until asked, and the page sends no referrer.

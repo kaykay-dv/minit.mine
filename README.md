@@ -8,7 +8,7 @@ A single-file WYSIWYG Markdown editor for fast meeting minutes. Notes stay in th
 
 Minutes are organized as a title, date, participants, and agenda items (**TOPs**). You type in a WYSIWYG view; the app serializes everything as Markdown under the hood. Select text to tag it **Important**, **Decision**, **Todo**, or **Link**. `@name` mentions are added to the participant list.
 
-Notes are stored locally in IndexedDB. **Done** copies the agenda, creates a share link, or prints / saves a PDF (optional logo, font, and footer). The print view collects decisions, important points, open todos, and links. Share links pack the whole document into the URL fragment (`#z…` or `#u…`). Anyone with the link can read the text, so treat it like the document itself. Opening a share reads the link, then removes it from the address bar; the note stays in memory until you press **Save**.
+Notes are stored locally in IndexedDB. **Done** copies the agenda, creates a share link, or prints / saves a PDF (optional logo, font, footer, and **Keep notes locally**). The print view collects decisions, important points, open todos, and links. **Keep notes locally** is off by default; if it stays off, the current note is removed from this browser after printing. Cancel leaves the note in place. Share links pack the whole document into the URL fragment (`#z…` or `#u…`). Anyone with the link can read the text, so treat it like the document itself. Opening a share reads the link, then removes it from the address bar; the note stays in memory until you press **Save**.
 
 The UI is English or German, based on the browser language. Themes: light, dark, and sunset.
 
