@@ -1,3 +1,8 @@
+0.7.0: Semantic @-mentions for people
+- A note can keep a people list with initials, full name, and optional email. Typing `@` in a TOP body or the participants field opens a short picker; choosing someone inserts `@` plus their initials.
+- The picker can add a person. Clicking a mention shows the name, a mail link when the email is valid, and a copy-email action. Initials stay unique; renaming initials updates matching `@` mentions in the note.
+- Sharing writes an optional `## People` section (`## Personen` in German) before the first TOP. Older share links without that section still open. Unknown `@tokens` stay plain text.
+
 0.6.0: Merge added TOPs from a returned share
 - Opening a share whose minute id already exists locally keeps the local minute and appends TOPs that were added in the incoming share. Existing local TOPs stay as they are.
 - Each newly added TOP is marked with a small superscript "new" / "neu" on its title until Save. After Save the label is removed and the added TOP remains.

@@ -6,7 +6,7 @@ A single-file WYSIWYG Markdown editor for fast meeting minutes. Notes stay in th
 
 ## What it does
 
-Built for meetings that need clear outcomes without heavy workspace software. It replaces accounts, formatting toolbars, and databases with a single, zero-dependency HTML file, semantic markers (Todo, Decision, Important), URL-compressed sharing, and clean PDF export—a calm space to capture what matters and move on.
+Built for meetings that need clear outcomes without heavy workspace software. It replaces accounts, formatting toolbars, and databases with a single, zero-dependency HTML file, semantic markers (Todo, Decision, Important), `@` mentions for people, URL-compressed sharing, and clean PDF export—a calm space to capture what matters and move on.
 
 ## Run it
 
