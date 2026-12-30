@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.3.0">
+<meta name="version" content="0.4.0">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-dNHQT8uMYRxINri23Umqo68Vd1ESz6k1XG1gxw7rdpI='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-1efIvs7JYI2k/yz3rdqvHe/9/f0j/XYezkrVAp9Fdnc='; script-src-attr 'none'; style-src 'sha256-jtx+T4EFFswHYb/m1Dl/doE9N+2YgovAlHwvLu8BvAQ='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -891,6 +891,28 @@
   #pdfOptionsDialog .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
   #pdfOptionsDialog .field-row .field{margin:0}
   #pdfOptionsDialog .field-hint{font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+  #pdfOptionsDialog .pdf-keep-local{
+    display:flex;align-items:flex-start;gap:10px;
+    margin:4px 0 2px;padding:0 2px;
+    font-size:13px;line-height:1.45;color:var(--ink-soft);cursor:pointer;user-select:none;
+  }
+  #pdfOptionsDialog .pdf-keep-local input{
+    appearance:none;-webkit-appearance:none;flex:none;
+    width:16px;height:16px;margin-top:2px;
+    border:1.5px solid var(--faint);border-radius:5px;background:transparent;cursor:pointer;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  #pdfOptionsDialog .pdf-keep-local input:hover{border-color:var(--accent)}
+  #pdfOptionsDialog .pdf-keep-local input:checked{
+    background:var(--accent);border-color:var(--accent);
+  }
+  #pdfOptionsDialog .pdf-keep-local input:checked::after{
+    content:"";display:block;width:4px;height:8px;margin:1.5px 0 0 4.5px;
+    border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(42deg);
+  }
+  #pdfOptionsDialog .pdf-keep-local-hint{
+    font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0 26px;
+  }
   #pdfOptionsDialog .align-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   #pdfOptionsDialog .align-group label{
     display:flex;align-items:center;justify-content:center;
@@ -1221,6 +1243,11 @@
       <textarea id="pdfFooter" rows="3" spellcheck="true"></textarea>
       <p class="field-hint" id="pdfFooterHint" data-i18n="pdfFooterHint">Appears at the bottom left. Page numbers are always shown on the bottom right.</p>
     </div>
+    <label class="pdf-keep-local">
+      <input type="checkbox" id="pdfKeepNotesLocal">
+      <span id="pdfKeepNotesLocalLabel" data-i18n="pdfKeepNotesLocal">Keep notes locally</span>
+    </label>
+    <p class="pdf-keep-local-hint" id="pdfKeepNotesLocalHint" data-i18n="pdfKeepNotesLocalHint">If unchecked, this note is removed from this browser after printing.</p>
     <div class="dialog-actions">
       <button type="button" class="btn-ghost" id="pdfOptionsCancel" data-i18n="pdfOptionsCancel">Cancel</button>
       <button type="button" class="btn-primary" id="pdfOptionsExport" data-i18n="pdfOptionsExport">Print</button>
@@ -1381,6 +1408,7 @@ const els = {
   logoProcessing: $("#logoProcessing"), logoClearBtn: $("#logoClearBtn"),
   pdfOptionsDialog: $("#pdfOptionsDialog"), pdfLogoAlignField: $("#pdfLogoAlignField"),
   pdfFont: $("#pdfFont"), pdfFontSize: $("#pdfFontSize"), pdfFooter: $("#pdfFooter"),
+  pdfKeepNotesLocal: $("#pdfKeepNotesLocal"),
   pdfOptionsCancel: $("#pdfOptionsCancel"), pdfOptionsExport: $("#pdfOptionsExport"),
   printLogoWrap: $("#printLogoWrap"), printLogo: $("#printLogo"),
   printFooter: $("#printFooter"), printFooterText: $("#printFooterText"),
@@ -1448,6 +1476,8 @@ const STR = {
   pdfFooterLabel: ["Footer text","Fußzeilentext"],
   pdfFooterHint: ["Appears at the bottom left. Page numbers are always shown on the bottom right.","Links unten. Seitenzahlen stehen immer rechts unten."],
   pdfFooterPh: ["Confidential · Acme GmbH","Vertraulich · Firma GmbH"],
+  pdfKeepNotesLocal: ["Keep notes locally","Notizen lokal behalten"],
+  pdfKeepNotesLocalHint: ["If unchecked, this note is removed from this browser after printing.","Ohne Häkchen wird diese Notiz nach dem Drucken aus diesem Browser entfernt."],
   pdfOptionsCancel: ["Cancel","Abbrechen"],
   pdfOptionsExport: ["Print","Drucken"],
   shareDialogTitle: ["Before sharing","Vor dem Teilen"],
@@ -4504,6 +4534,7 @@ function fillPdfOptionsForm(){
   els.logoFileInput.value = "";
   setLogoProcessing(false);
   refreshLogoUi();
+  if (els.pdfKeepNotesLocal) els.pdfKeepNotesLocal.checked = false;
 }
 function openPdfOptionsDialog(){
   closeDoneMenu();
@@ -4540,9 +4571,10 @@ els.logoFileInput.addEventListener("change", async () => {
 });
 els.pdfOptionsCancel.addEventListener("click", () => closePdfOptionsDialog());
 els.pdfOptionsExport.addEventListener("click", () => {
+  const keepNotesLocally = !!(els.pdfKeepNotesLocal && els.pdfKeepNotesLocal.checked);
   commitPdfOptionsFromForm();
   closePdfOptionsDialog();
-  printMinutes();
+  printMinutes(keepNotesLocally);
 });
 els.pdfOptionsDialog.addEventListener("click", e => {
   if (e.target === els.pdfOptionsDialog) closePdfOptionsDialog();
@@ -5440,11 +5472,42 @@ function clearPrintChrome(){
   els.printCollected.hidden = true;
 }
 let printRestoreTitle = "";
+let printClearNoteId = null;
 function restoreAfterPrint(){
   if (printRestoreTitle) document.title = printRestoreTitle;
   printRestoreTitle = "";
   clearPrintChrome();
-  window.removeEventListener("afterprint", restoreAfterPrint);
+  window.removeEventListener("afterprint", onPrintDialogClosed);
+}
+function onPrintDialogClosed(){
+  restoreAfterPrint();
+  const id = printClearNoteId;
+  printClearNoteId = null;
+  /* Clear only after the print dialog has closed, and only this note. */
+  if (id) setTimeout(() => clearPrintedNote(id), 0);
+}
+function clearPrintedNote(id){
+  if (!id) return;
+  if (pendingShare && pendingShare.id === id){
+    discardPendingShare();
+    const next = [...library.docs].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    if (next){
+      library.currentId = next.id;
+      render(next);
+    } else {
+      const entry = makeEntry(blankMinute());
+      library.docs.push(entry);
+      library.currentId = entry.id;
+      render(entry);
+    }
+    persistLibrary();
+    renderLibrary();
+    window.scrollTo(0, 0);
+    captureShareBaseline();
+    focusFirstTopTitleIfNoNotes();
+    return;
+  }
+  if (library.docs.some(d => d.id === id)) deleteMinute(id);
 }
 function waitForPrintLogo(){
   const img = els.printLogo;
@@ -5460,8 +5523,9 @@ function waitForPrintLogo(){
     img.addEventListener("error", done);
   });
 }
-async function printMinutes(){
+async function printMinutes(keepNotesLocally = true){
   endPeopleEdit();
+  printClearNoteId = null;
   try {
     preparePrintChrome();
     await waitForPrintLogo();
@@ -5472,10 +5536,12 @@ async function printMinutes(){
   }
   printRestoreTitle = document.title;
   document.title = pdfFileName().replace(/\.pdf$/i, "");
-  window.addEventListener("afterprint", restoreAfterPrint);
+  printClearNoteId = keepNotesLocally ? null : library.currentId;
+  window.addEventListener("afterprint", onPrintDialogClosed);
   try {
     window.print();
   } catch(_){
+    printClearNoteId = null;
     restoreAfterPrint();
     showToast(t("pdfError"));
     return;
