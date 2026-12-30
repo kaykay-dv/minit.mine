@@ -1,3 +1,6 @@
+0.8.3: Print links after the minutes
+- When a printed note has links, the Links list now follows the minutes, after the TOPs. If there are no links, print stays as it was. The on-screen editor order is unchanged.
+
 0.8.2: Separate participant badges
 - Participants added with the @ picker, without commas, now appear as one badge per person. Clicking a recognized badge opens the person card. Unknown tokens still edit the participants field.
 
