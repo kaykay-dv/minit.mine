@@ -1,6 +1,6 @@
 # minit mine
 
-A single-file WYSIWYG Markdown editor for fast meeting minutes. Notes stay in the browser; you can share a full document as a link.
+A single-file WYSIWYG Markdown editor for fast meeting minutes. Notes stay in the browser; you can share a full document as a link. If you open a returned share of a minute you already have, TOPs that were added in that share are merged in before Save.
 
 **Demo (GitHub Pages):** [https://kaykay-dv.github.io/minit.mine/](https://kaykay-dv.github.io/minit.mine/)
 
