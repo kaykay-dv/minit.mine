@@ -1,3 +1,7 @@
+0.2.0: Library version label
+- The open minutes library, including the small-screen drawer, shows the current version as a muted label at the bottom, read from the HTML meta tag.
+- The label stays out of the minutes and header, and is hidden when printing.
+
 0.1.1: Cross-platform keyboard shortcut labels
 - Shortcut hints in the editor now name Ctrl for Windows and Linux and Cmd for Mac, instead of Mac-only symbols.
 - Existing shortcuts still accept Ctrl or Cmd on all three systems: add a TOP, add a link, copy a share link, undo, and redo.
