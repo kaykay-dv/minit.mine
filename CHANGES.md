@@ -1,3 +1,9 @@
+0.5.0: Title focus and quiet fields while editing
+- Creating a new minute focuses the note title, so you can name the meeting first.
+- While a field is being edited (title, date, participants, TOP title, or TOP body), the other editable fields turn quiet grey. The field you are editing stays at full contrast. Colors return when editing ends.
+- The Print checkbox is labeled "Keep note in local database." German: "Notiz in lokaler Datenbank behalten." Checking it keeps the note in the local database after printing; the checkbox stays off by default.
+
+
 0.4.0: Keep notes locally when printing
 - The Print dialog has a "Keep notes locally" checkbox, off by default.
 - Checking it leaves the note in this browser after printing. If it stays unchecked, only the current note is removed from local storage after the print dialog closes. Cancelling Print leaves the note unchanged, and other notes in the library stay.
