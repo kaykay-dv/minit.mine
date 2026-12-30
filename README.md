@@ -25,10 +25,10 @@ Then open `http://localhost:8080`.
 ## Use it
 
 1. Fill in the title, date, and participants.
-2. Write TOPs. Start a line with `* `, `- `, or `+ ` for a bullet list. Add a TOP with the **+** button or **Ctrl/⌘ + Enter**.
-3. Mark text and choose Important, Decision, Todo, or Link. **Ctrl/⌘ + K** also adds a link.
+2. Write TOPs. Start a line with `* `, `- `, or `+ ` for a bullet list. Add a TOP with the **+** button, **Ctrl+Enter** on Windows and Linux, or **Cmd+Enter** on Mac.
+3. Mark text and choose Important, Decision, Todo, or Link. **Ctrl+K** on Windows and Linux, or **Cmd+K** on Mac, also adds a link.
 4. Use the library on the left (or the menu on small screens) to search, open, or create minutes.
-5. When you are finished, press **Done** for agenda, share link, or print. **Ctrl/⌘ + S** copies a share link. **Ctrl/⌘ + Z** undoes; **Ctrl/⌘ + Shift + Z** or **Ctrl/⌘ + Y** redoes.
+5. When you are finished, press **Done** for agenda, share link, or print. **Ctrl+S** on Windows and Linux, or **Cmd+S** on Mac, copies a share link. Undo with **Ctrl+Z** or **Cmd+Z**. Redo with **Ctrl+Shift+Z** or **Cmd+Shift+Z**, or with **Ctrl+Y** or **Cmd+Y**.
 
 ## License
 

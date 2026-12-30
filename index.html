@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.1.0">
+<meta name="version" content="0.1.1">
 <title>minit mine</title>
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-cjRHb9b6AR7TiZQnne2+eM4PXtc/Y+r8K+f49vi4t8s='; script-src-attr 'none'; style-src 'sha256-yTba9QPgRcOIuV6DEuJngynQ7a2QCNycUrJRPvFxeRI='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-QDG967JEwXp2fUWWDK4sv1kksdkdJan1TJ0KL+e7Kc0='; script-src-attr 'none'; style-src 'sha256-yTba9QPgRcOIuV6DEuJngynQ7a2QCNycUrJRPvFxeRI='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -1108,7 +1108,7 @@
     <span id="saveState" data-i18n="saved">Saved locally</span>
     <button class="text-btn" id="saveBtn" title="Save this shared note in this browser" aria-label="Save" aria-hidden="true" tabindex="-1" data-i18n="saveLabel" data-i18n-title="saveTitle" data-i18n-aria="saveAria">Save</button>
     <div id="doneWrap" aria-hidden="true">
-      <button type="button" id="doneBtn" title="Finish — copy agenda, share link, or print" aria-label="Done" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i18n="doneLabel" data-i18n-title="doneTitle" data-i18n-aria="doneAria">Done</button>
+      <button type="button" id="doneBtn" title="Finish — copy agenda, share link, or print (Ctrl+S / Cmd+S shares the link)" aria-label="Done" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i18n="doneLabel" data-i18n-title="doneTitle" data-i18n-aria="doneAria">Done</button>
       <div id="doneMenu" role="menu" aria-label="Done" data-i18n-aria="doneMenuAria">
         <button type="button" role="menuitem" data-done="agenda" id="doneAgenda" title="Copy agenda" data-i18n-title="doneAgendaTitle" data-i18n-aria="doneAgendaTitle"><span class="done-label" data-i18n="doneAgenda">Agenda</span><span class="done-hint" data-i18n="doneAgendaHint">Copy the TOP titles as a list</span></button>
         <button type="button" role="menuitem" data-done="share" id="doneShare" title="Share link" data-i18n-title="doneShareTitle" data-i18n-aria="doneShareTitle"><span class="done-label" data-i18n="doneShare">Link</span><span class="done-hint" data-i18n="doneShareHint">Share the full minutes</span></button>
@@ -1131,14 +1131,14 @@
   </section>
   <section id="printCollected" hidden></section>
   <div id="tops"></div>
-  <button id="addTop" aria-label="Add TOP" data-i18n-aria="addTop">+</button>
+  <button id="addTop" title="Add TOP — Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac)" aria-label="Add TOP" data-i18n-title="addTopTitle" data-i18n-aria="addTop">+</button>
 </main>
 
 <div id="bubble" role="toolbar" aria-label="Style selected text" data-i18n-aria="bubbleLabel">
   <button type="button" tabindex="-1" data-cmd="important" title="Tag as Important" aria-pressed="false" data-i18n="importantTag" data-i18n-title="bubble_important">Important</button>
   <button type="button" tabindex="-1" data-cmd="decision" title="Tag as Decision" aria-pressed="false" data-i18n="decisionTag" data-i18n-title="bubble_decision">Decision</button>
   <button type="button" tabindex="-1" data-cmd="task" title="Make it a todo" data-i18n-title="bubble_task">Todo</button>
-  <button type="button" tabindex="-1" data-cmd="link" title="Add link" data-i18n-title="bubble_link">Link</button>
+  <button type="button" tabindex="-1" data-cmd="link" title="Add link — Ctrl+K (Windows/Linux) or Cmd+K (Mac)" data-i18n-title="bubble_link">Link</button>
 </div>
 
 <div id="linkDialog" hidden role="dialog" aria-modal="false" data-i18n-aria="linkDialogAria">
@@ -1353,7 +1353,7 @@ const STR = {
   saved: ["Saved locally","Lokal gespeichert"],
   unsavedShare: ["Not saved in this browser","Nicht in diesem Browser gespeichert"],
   doneLabel: ["Done","Fertig"],
-  doneTitle: ["Finish — copy agenda, share link, or print (⌘S shares the link)","Abschließen — Agenda kopieren, Link teilen oder drucken (⌘S teilt den Link)"],
+  doneTitle: ["Finish — copy agenda, share link, or print (Ctrl+S / Cmd+S shares the link)","Abschließen — Agenda kopieren, Link teilen oder drucken (Ctrl+S / Cmd+S teilt den Link)"],
   doneAria: ["Done","Fertig"],
   doneMenuAria: ["Finish options","Abschluss-Optionen"],
   doneAgenda: ["Agenda","Agenda"],
@@ -1416,6 +1416,7 @@ const STR = {
   topTitlePh: ["TOP title…","TOP-Titel …"],
   bodyPh: ["Write… mark text to tag it Important, Decision, Todo, or Link","Schreiben … Text markieren für Wichtig, Beschluss, Todo oder Link"],
   addTop: ["Add TOP","TOP hinzufügen"],
+  addTopTitle: ["Add TOP — Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac)","TOP hinzufügen — Ctrl+Enter (Windows/Linux) oder Cmd+Enter (Mac)"],
   drag: ["Drag to reorder","Ziehen zum Umsortieren"],
   deleteTop: ["Delete TOP","TOP löschen"],
   bubble_important: ["Tag as Important","Als wichtig markieren"],
@@ -1428,7 +1429,7 @@ const STR = {
   pdfDecisions: ["Decisions","Beschlüsse"],
   pdfImportant: ["Important","Wichtig"],
   pdfOpenTodos: ["Open todos","Offene Todos"],
-  bubble_link: ["Add link","Link hinzufügen"],
+  bubble_link: ["Add link — Ctrl+K (Windows/Linux) or Cmd+K (Mac)","Link hinzufügen — Ctrl+K (Windows/Linux) oder Cmd+K (Mac)"],
   linksLabel: ["Links","Links"],
   linkPrompt: ["Link URL (leave empty to remove):","Link-URL (leer lassen zum Entfernen):"],
   linkDialogAria: ["Edit link","Link bearbeiten"],
@@ -1463,7 +1464,7 @@ const STR = {
   deleteMinute: ["Delete minute","Notiz löschen"],
   newMinute: ["New minute","Neue Notiz"],
   minuteDeleted: ["Minute deleted","Notiz gelöscht"],
-  starterTops: [[{"title":"Welcome & goals","bodyMD":"- [ ] Quick round of introductions\n- [ ] Agree on the goal of this meeting\n\nThese are todos — click the box when one is done. To create one: write a line, mark it, and choose Todo in the little menu that appears."},{"title":"Discussion","bodyMD":"Write freely — no Markdown to memorise. Mark any text and a small menu appears: tag it Important, Decision, Todo, or Link.\n\n- A point worth remembering\n- Another one, press Enter to keep going"},{"title":"Decisions & next steps","bodyMD":"- [ ] First action item — @name, by Friday\n- [ ] Second action item\n\nPress **⌘↵** to start the next TOP. Press **⌘S** to copy a share link: the whole document travels, compressed, inside the URL itself."}],[{"title":"Begrüßung & Ziele","bodyMD":"- [ ] Kurze Vorstellungsrunde\n- [ ] Ziel der Besprechung klären\n\nDas sind Todos — Häkchen setzen, wenn eines erledigt ist. Für ein eigenes: Zeile schreiben, markieren und im kleinen Menü Todo wählen."},{"title":"Diskussion","bodyMD":"Einfach drauflosschreiben — kein Markdown nötig. Beliebigen Text markieren, dann erscheint ein kleines Menü: Wichtig, Beschluss, Todo oder Link.\n\n- Ein Punkt, den wir festhalten sollten\n- Noch einer — Eingabetaste für den nächsten"},{"title":"Beschlüsse & nächste Schritte","bodyMD":"- [ ] Erste Aufgabe — @Name, bis Freitag\n- [ ] Zweite Aufgabe\n\n**⌘↵** beginnt einen neuen TOP. Mit **⌘S** einen Link zum Teilen kopieren: Das ganze Dokument steckt komprimiert in der URL selbst."}]],
+  starterTops: [[{"title":"Welcome & goals","bodyMD":"- [ ] Quick round of introductions\n- [ ] Agree on the goal of this meeting\n\nThese are todos — click the box when one is done. To create one: write a line, mark it, and choose Todo in the little menu that appears."},{"title":"Discussion","bodyMD":"Write freely — no Markdown to memorise. Mark any text and a small menu appears: tag it Important, Decision, Todo, or Link.\n\n- A point worth remembering\n- Another one, press Enter to keep going"},{"title":"Decisions & next steps","bodyMD":"- [ ] First action item — @name, by Friday\n- [ ] Second action item\n\nPress **Ctrl+Enter** (Windows/Linux) or **Cmd+Enter** (Mac) to start the next TOP. Press **Ctrl+S** or **Cmd+S** to copy a share link: the whole document travels, compressed, inside the URL itself."}],[{"title":"Begrüßung & Ziele","bodyMD":"- [ ] Kurze Vorstellungsrunde\n- [ ] Ziel der Besprechung klären\n\nDas sind Todos — Häkchen setzen, wenn eines erledigt ist. Für ein eigenes: Zeile schreiben, markieren und im kleinen Menü Todo wählen."},{"title":"Diskussion","bodyMD":"Einfach drauflosschreiben — kein Markdown nötig. Beliebigen Text markieren, dann erscheint ein kleines Menü: Wichtig, Beschluss, Todo oder Link.\n\n- Ein Punkt, den wir festhalten sollten\n- Noch einer — Eingabetaste für den nächsten"},{"title":"Beschlüsse & nächste Schritte","bodyMD":"- [ ] Erste Aufgabe — @Name, bis Freitag\n- [ ] Zweite Aufgabe\n\n**Ctrl+Enter** (Windows/Linux) oder **Cmd+Enter** (Mac) beginnt einen neuen TOP. Mit **Ctrl+S** oder **Cmd+S** einen Link zum Teilen kopieren: Das ganze Dokument steckt komprimiert in der URL selbst."}]],
 };
 
 const t = (key, vars) => {
