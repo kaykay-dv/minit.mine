@@ -32,6 +32,11 @@ The decoded payload is UTF-8 Markdown, not JSON. `serializeDocument()` is the en
 
 <meta line>
 
+## People
+
+- [@JSm] John Smith <john.smith@example.org>
+- [@Ale] Alex
+
 ## <TOP title>
 
 <TOP body Markdown>
@@ -51,6 +56,8 @@ Rules the writer follows:
 - Each agenda item (TOP) is a `## ` heading. An empty TOP title is written as `Untitled TOP` / `TOP ohne Titel`.
 - TOP bodies are Markdown. The writer ends the document with a trailing newline.
 - Document-level `links` are **not** written as a separate section. Links live inside TOP bodies as Markdown links / citations.
+- Optional `doc.people` is written as a `## People` section, or `## Personen` when the UI language is German. It sits after the meta line and before the first TOP heading. The section is omitted when the note has no people.
+- Each person is one list line: `- [@JSm] John Smith <john.smith@example.org>`. The email in angle brackets is optional: `- [@JSm] John Smith`. Initials are unique within the note.
 
 ### What the parser also accepts
 
@@ -63,6 +70,8 @@ Rules the writer follows:
 - Non-empty lines before the first `## ` heading become the meta string, joined with ` · `.
 - Each `## ` heading starts a TOP. A prefix like `TOP 1:` / `TOP 1.` is stripped from the title.
 - If a `## Links` / `## Materials` / `## Materialien` / `## Unterlagen` heading appears **before any TOP**, and every following non-empty line until the next `##` is a link line, those items become `doc.links`. Link lines may be `[label](href)`, a bare `https://…` / `www.…` URL, or those forms with a list marker. Other text in that section makes it a normal TOP instead.
+- If a `## People` / `## Personen` heading appears **before any TOP**, and every following non-empty line until the next `##` matches `- [@Initials] Full Name` or `- [@Initials] Full Name <email>` (list marker optional), those items become `doc.people`. Initials are whitespace-normalized, a leading `@` is stripped, and duplicates are disambiguated (`JSm2`). Any other text in that section makes it a normal TOP instead. Share links without a People section parse as before, with an empty people list.
+- Unrecognized `@tokens` inside TOP bodies stay plain text and never throw. A token becomes a semantic mention only when it matches a person in `doc.people`.
 - If there is no TOP heading at all, the remaining body becomes one TOP titled `Minutes` / `Notizen`.
 - Title values equal to `Meeting Minutes` or `Besprechungsnotizen` are treated as unset and stored as an empty title.
 - TOP ids are **not** in the Markdown. Each parse assigns a fresh short `uid()`. Matching added TOPs on open therefore uses TOP titles, not those short ids.
@@ -168,7 +177,7 @@ Boot order: shared link (hash, then same-tab session storage), then IndexedDB li
 5. On decode or parse failure (damaged, unknown kind, oversized, gzip unsupported), the error is swallowed, the address bar is cleaned, and boot continues with the local library or the starter note.
 6. **Save** or discard clears the session copy. **Save** on a pending share calls `upsertSharedNote`: same UUID updates the local copy with the on-screen minute (local TOPs plus any merged additions, including edits made before Save); a new UUID is appended. If the shared note had no valid UUID, a new one is generated. After Save, the superscript labels are removed and the added TOPs remain.
 
-Share links contain the full minutes in the clear (after inflate). Treat the URL like the document.
+Share links contain the full minutes in the clear (after inflate). Treat the URL like the document. Decoded Markdown, including names and emails in `## People`, is untrusted input: the app escapes those values in HTML and emits a `mailto:` link only when the email passes validation.
 
 Sharing itself copies the constructed URL to the clipboard. `finishShare()` does not call `history.replaceState` with the `?s=…#z…` link.
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.6.0">
+<meta name="version" content="0.7.0">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-fI3f2hNCWfITwO1Ma9oiJ71Um++BL8Ebf1GHU1yK4WA='; script-src-attr 'none'; style-src 'sha256-o2xb1GaDx771eA9f3ms7T/7i6hK02wQbjbNu7lti4ZA='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-0YBOD0gD35l5W0mXyOt0Nbvm0THrIc7cSwfVJIvWp8g='; script-src-attr 'none'; style-src 'sha256-m/AnZFiX3joG0qTaqLv6TbDOo8ZFtLiLPuWdMoa8+f4='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -443,6 +443,20 @@
   }
   #docPeople .people-more:hover{background:var(--badge-hover)}
   #docPeople .people-more[hidden]{display:none !important}
+  #docPeople .person.is-known{cursor:pointer}
+  .body .mention, #docMeta .mention{
+    display:inline;color:var(--ink);background:var(--badge);
+    padding:.02em .38em .04em;border-radius:999px;
+    font-weight:550;font-size:.92em;letter-spacing:.01em;line-height:1.35;
+    white-space:nowrap;cursor:pointer;
+    transition:color .3s ease, background .3s ease;
+  }
+  .body .mention:hover, #docPeople .person.is-known:hover{background:var(--badge-hover)}
+  body.focusing .top:not(.active) .body .mention,
+  body.field-editing .body:not(.is-active-field) .mention{
+    color:var(--muted);
+    background:color-mix(in srgb, var(--badge) 55%, transparent);
+  }
   #docMeta:empty::before, #docPeople:empty::before,
   #docPeople.is-empty::before{content:attr(data-placeholder);color:var(--faint);pointer-events:none}
   #docPeople.is-empty::before{color:var(--muted)}
@@ -736,6 +750,56 @@
   }
   #linkDialog .link-error{margin:0 4px;font-size:11.5px;color:var(--danger);font-family:var(--sans)}
   #linkDialog .link-error[hidden]{display:none !important}
+
+  #mentionPop, #personCard{
+    position:fixed;z-index:86;
+    min-width:180px;max-width:min(92vw,280px);
+    background:var(--card);color:var(--ink);
+    border-radius:10px;box-shadow:var(--shadow);
+    font-family:var(--sans);
+  }
+  #mentionPop[hidden], #personCard[hidden]{display:none !important}
+  #mentionPop{padding:4px;max-height:min(52vh,320px);overflow:auto}
+  #mentionPop .mention-item, #mentionPop .mention-add{
+    display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+    width:100%;border:none;background:transparent;color:inherit;
+    text-align:left;padding:6px 8px;border-radius:7px;cursor:pointer;
+    font:inherit;
+  }
+  #mentionPop .mention-item:hover, #mentionPop .mention-item.is-active,
+  #mentionPop .mention-add:hover, #mentionPop .mention-add.is-active{
+    background:var(--accent-soft);
+  }
+  #mentionPop .mention-id{font-size:12.5px;font-weight:650}
+  #mentionPop .mention-meta{font-size:11px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mentionPop .mention-add{font-size:12.5px;font-weight:650;color:var(--ink-soft)}
+  #mentionPop form, #personCard form{
+    display:flex;flex-direction:column;gap:6px;padding:8px;
+  }
+  #mentionPop form[hidden], #personCard .person-view[hidden], #personCard form[hidden]{display:none !important}
+  #mentionPop label, #personCard label{
+    display:flex;flex-direction:column;gap:2px;
+    font-size:11px;color:var(--muted);
+  }
+  #mentionPop input, #personCard input{
+    border:none;border-bottom:1px solid var(--line);
+    background:transparent;color:var(--ink);
+    font-family:var(--sans);font-size:13px;padding:2px 0;outline:none;
+  }
+  #mentionPop input:focus, #personCard input:focus{border-bottom-color:var(--ink)}
+  #mentionPop .mention-form-actions, #personCard .person-actions{
+    display:flex;justify-content:flex-end;gap:6px;padding-top:2px;
+  }
+  #mentionPop .mention-form-actions button, #personCard .person-actions button{
+    border:none;background:var(--badge);color:var(--ink);
+    border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;
+  }
+  #mentionPop .mention-form-actions button:hover, #personCard .person-actions button:hover{background:var(--badge-hover)}
+  #personCard{padding:10px 12px}
+  #personCard .person-name{font-size:13.5px;font-weight:650;margin:0 0 4px}
+  #personCard .person-mail{font-size:12.5px;margin:0 0 8px}
+  #personCard .person-mail a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  #personCard .person-mail[hidden]{display:none !important}
 
   /* ---------- toast ---------- */
   #toast{
@@ -1056,7 +1120,8 @@
     }
   }
   @media print{
-    #library,#libVersion,#addTop,#bubble,#linkDialog,#toast,.dialog,#saveBtn,#doneWrap,.side-tools,.lib-menu-btn,.header-left,.actions,header{display:none !important}
+    #library,#libVersion,#addTop,#bubble,#linkDialog,#mentionPop,#personCard,#toast,.dialog,#saveBtn,#doneWrap,.side-tools,.lib-menu-btn,.header-left,.actions,header{display:none !important}
+    .body .mention{background:#eee;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     html, body{
       background:#fff;color:#111;
       font-family:var(--print-font, var(--sans));
@@ -1240,6 +1305,40 @@
     <button type="submit" title="Apply" data-i18n-title="linkApply" aria-label="Apply" data-i18n-aria="linkApply">✓</button>
   </form>
   <p class="link-error" id="linkError" hidden data-i18n="linkInvalid"></p>
+</div>
+
+<div id="mentionPop" hidden role="listbox" aria-label="People" data-i18n-aria="mentionPopAria">
+  <div id="mentionList"></div>
+  <form id="mentionForm" hidden>
+    <label><span data-i18n="mentionName">Full name</span><input id="mentionName" type="text" autocomplete="name" spellcheck="true"></label>
+    <label><span data-i18n="mentionInitials">Initials</span><input id="mentionInitials" type="text" autocomplete="off" spellcheck="false"></label>
+    <label><span data-i18n="mentionEmail">Email (optional)</span><input id="mentionEmail" type="email" autocomplete="email" spellcheck="false"></label>
+    <div class="mention-form-actions">
+      <button type="button" id="mentionFormCancel" data-i18n="mentionCancel">Cancel</button>
+      <button type="submit" id="mentionFormSave" data-i18n="mentionAdd">Add person</button>
+    </div>
+  </form>
+</div>
+
+<div id="personCard" hidden role="dialog" aria-modal="false" data-i18n-aria="personCardAria">
+  <div class="person-view" id="personView">
+    <p class="person-name" id="personCardName"></p>
+    <p class="person-mail" id="personCardMail" hidden></p>
+    <div class="person-actions">
+      <button type="button" id="personCopyEmail" data-i18n="mentionCopyEmail">Copy email</button>
+      <button type="button" id="personEdit" data-i18n="mentionEdit">Edit</button>
+      <button type="button" id="personDelete" data-i18n="mentionDelete">Remove</button>
+    </div>
+  </div>
+  <form id="personForm" hidden>
+    <label><span data-i18n="mentionName">Full name</span><input id="personName" type="text" autocomplete="name" spellcheck="true"></label>
+    <label><span data-i18n="mentionInitials">Initials</span><input id="personInitials" type="text" autocomplete="off" spellcheck="false"></label>
+    <label><span data-i18n="mentionEmail">Email (optional)</span><input id="personEmail" type="email" autocomplete="email" spellcheck="false"></label>
+    <div class="person-actions">
+      <button type="button" id="personFormCancel" data-i18n="mentionCancel">Cancel</button>
+      <button type="submit" id="personFormSave" data-i18n="mentionSave">Save</button>
+    </div>
+  </form>
 </div>
 
 <div id="toast"></div>
@@ -1467,6 +1566,14 @@ const els = {
   saveState: $("#saveState"), bubble: $("#bubble"), toast: $("#toast"),
   linkDialog: $("#linkDialog"), linkView: $("#linkView"),
   linkForm: $("#linkForm"), linkUrl: $("#linkUrl"), linkError: $("#linkError"),
+  mentionPop: $("#mentionPop"), mentionList: $("#mentionList"), mentionForm: $("#mentionForm"),
+  mentionName: $("#mentionName"), mentionInitials: $("#mentionInitials"), mentionEmail: $("#mentionEmail"),
+  mentionFormCancel: $("#mentionFormCancel"), mentionFormSave: $("#mentionFormSave"),
+  personCard: $("#personCard"), personView: $("#personView"), personCardName: $("#personCardName"),
+  personCardMail: $("#personCardMail"), personCopyEmail: $("#personCopyEmail"),
+  personEdit: $("#personEdit"), personDelete: $("#personDelete"), personForm: $("#personForm"),
+  personName: $("#personName"), personInitials: $("#personInitials"), personEmail: $("#personEmail"),
+  personFormCancel: $("#personFormCancel"), personFormSave: $("#personFormSave"),
   shareDialog: $("#shareDialog"), shareDialogBody: $("#shareDialogBody"),
   shareDialogAlert: $("#shareDialogAlert"), shareDialogCancel: $("#shareDialogCancel"),
   shareDialogOk: $("#shareDialogOk"), shareDialogLink: $("#shareDialogLink"),
@@ -1595,6 +1702,20 @@ const STR = {
   leaveWarn: ["Unfinished changes. Choose Done before leaving — or stay on this page.","Unfertige Änderungen. Vor dem Verlassen Fertig wählen — oder auf der Seite bleiben."],
   pasteImageHint: ["Images cannot be copied into the note. Paste an image link instead.","Bilder können nicht in die Notiz kopiert werden. Bitte stattdessen einen Bild-Link einfügen."],
   participants: ["Participants: ","Teilnehmende: "],
+  mentionPopAria: ["People","Personen"],
+  mentionAdd: ["Add person","Person hinzufügen"],
+  mentionName: ["Full name","Vollständiger Name"],
+  mentionInitials: ["Initials","Kürzel"],
+  mentionEmail: ["Email (optional)","E-Mail (optional)"],
+  mentionCancel: ["Cancel","Abbrechen"],
+  mentionSave: ["Save","Speichern"],
+  mentionEdit: ["Edit","Bearbeiten"],
+  mentionDelete: ["Remove","Entfernen"],
+  mentionCopyEmail: ["Copy email","E-Mail kopieren"],
+  mentionEmailCopied: ["Email copied","E-Mail kopiert"],
+  mentionUpdated: ["Mentions updated","Erwähnungen aktualisiert"],
+  personCardAria: ["Person","Person"],
+  peopleHeading: ["People","Personen"],
   libraryTitle: ["Minutes","Notizen"],
   searchPh: ["Search minutes…","Notizen suchen …"],
   noResults: ["No minutes found","Keine Notizen gefunden"],
@@ -1818,6 +1939,7 @@ function parseInline(text, refs){
        .replace(/⟦([^⟦⟧\n]+)⟧/g, (_, inner) => markHtml("decision", inner))
        .replace(/⟪([^⟪⟫\n]+)⟫/g, (_, inner) => markHtml("important", inner))
        .replace(/(?:https?:\/\/|mailto:)[^\s<]+[^\s<.,;:!?)\]]/g, m => keep(anchorHtml(m, m)));
+  s = replaceRecognizedMentions(s, keep);
   return s.replace(/\uE000(\d+)\uE001/g, (_, i) => stash[+i]);
 }
 
@@ -1982,6 +2104,7 @@ function inlineMD(node){
       }
       else if (tag === "br") out += "\n";
       else if (tag === "input") return;
+      else if (tag === "span" && n.classList.contains("mention")) out += n.textContent || "";
       else out += inner;
     }
   });
@@ -2065,7 +2188,15 @@ function paintPeople(){
   names.forEach(name => {
     const badge = document.createElement("span");
     badge.className = "person";
-    badge.textContent = name;
+    const person = findPersonToken(name);
+    if (person){
+      badge.classList.add("is-known");
+      badge.dataset.personId = person.id;
+      badge.textContent = person.initials;
+      badge.title = personTitle(person);
+    } else {
+      badge.textContent = name;
+    }
     els.people.appendChild(badge);
   });
   if (names.length){
@@ -2134,7 +2265,9 @@ function endHeaderPeopleEdit(){
 }
 function commitHeaderPeopleEdit(){
   if (!els.headerPeople || !els.headerPeople.classList.contains("is-editing")) return;
+  if (typeof mentionUiHoldsFocus === "function" && (mentionUiHoldsFocus() || mentionPopOpen())) return;
   endHeaderPeopleEdit();
+  if (typeof hideMentionPop === "function") hideMentionPop();
   scheduleSave();
 }
 function isUnsetTitle(title){
@@ -2252,7 +2385,10 @@ function ensureParticipantsFromMentions(){
   });
 
   const have = new Set(pruned.map(n => n.toLowerCase()));
-  const added = mentions.filter(n => !have.has(n.toLowerCase()));
+  const added = mentions.filter(n => !have.has(n.toLowerCase())).map(n => {
+    const person = findPersonByInitials(n);
+    return person ? person.initials : n;
+  });
   if (!added.length && pruned.length === existing.length) return false;
 
   const next = pruned.concat(added).join(", ");
@@ -2285,6 +2421,229 @@ function touchEditSession(){
    Whole document  <->  Markdown
    ------------------------------------------------------------ */
 const LINKS_HEAD_RE = /^(links|materialien|materials|unterlagen)$/i;
+const PEOPLE_HEAD_RE = /^(people|personen)$/i;
+let peopleDir = [];
+
+function normalizeInitials(raw){
+  return String(raw || "").replace(/\s+/g, "").replace(/^@+/, "");
+}
+function initialsKey(raw){
+  return normalizeInitials(raw).toLowerCase();
+}
+function sanitizePersonName(name){
+  return String(name || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+}
+function isValidEmail(email){
+  const s = String(email || "").trim();
+  if (!s || s.length > 254) return false;
+  if (/[<>\s"'`]/.test(s)) return false;
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(s);
+}
+function suggestInitials(name){
+  const parts = sanitizePersonName(name).split(" ").filter(Boolean);
+  if (!parts.length) return "";
+  if (parts.length === 1){
+    const word = parts[0];
+    return (word[0] || "").toUpperCase() + word.slice(1, 3).toLowerCase();
+  }
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  return (first[0] || "").toUpperCase() + (last[0] || "").toUpperCase() + (last[1] || "").toLowerCase();
+}
+function disambiguateInitials(desired, taken){
+  const base = normalizeInitials(desired) || "P";
+  if (!taken.has(base.toLowerCase())) return base;
+  let n = 2;
+  let next = base + n;
+  while (taken.has(next.toLowerCase())){
+    n += 1;
+    next = base + n;
+  }
+  return next;
+}
+function uniquePeopleInitials(desired, exceptId){
+  const taken = new Set(peopleDir.filter(p => p.id !== exceptId).map(p => initialsKey(p.initials)));
+  return disambiguateInitials(desired, taken);
+}
+function normalizePeople(list){
+  const out = [];
+  const seenInit = new Set();
+  const seenId = new Set();
+  (Array.isArray(list) ? list : []).forEach(item => {
+    if (!item || typeof item !== "object") return;
+    const name = sanitizePersonName(item.name);
+    if (!name) return;
+    const initials = disambiguateInitials(normalizeInitials(item.initials) || suggestInitials(name), seenInit);
+    seenInit.add(initials.toLowerCase());
+    let id = isUuid(item.id) ? item.id : uuid();
+    if (seenId.has(id)) id = uuid();
+    seenId.add(id);
+    const email = String(item.email || "").replace(/\s+/g, "").replace(/[<>]/g, "").trim();
+    out.push({ id, initials, name, email });
+  });
+  return out;
+}
+function applyPeople(list){
+  peopleDir = normalizePeople(list);
+}
+function findPersonByInitials(raw){
+  const key = initialsKey(raw);
+  if (!key) return null;
+  return peopleDir.find(p => initialsKey(p.initials) === key) || null;
+}
+function findPersonById(id){
+  return peopleDir.find(p => p.id === id) || null;
+}
+function findPersonToken(raw){
+  const s = String(raw || "").replace(/^@/, "").trim();
+  if (!s) return null;
+  return findPersonByInitials(s) || peopleDir.find(p => p.name.toLowerCase() === s.toLowerCase()) || null;
+}
+function personTitle(person){
+  if (!person) return "";
+  return person.email ? person.name + " · " + person.email : person.name;
+}
+function mentionHtml(person){
+  const label = "@" + normalizeInitials(person.initials);
+  return `<span class="mention" contenteditable="false" data-initials="${esc(normalizeInitials(person.initials))}" title="${esc(personTitle(person))}">${esc(label)}</span>`;
+}
+function matchPersonFromToken(token){
+  const raw = String(token || "");
+  const direct = findPersonByInitials(raw);
+  if (direct) return direct;
+  const trimmed = raw.replace(/[.,;:!?)\]]+$/g, "");
+  if (trimmed && trimmed !== raw) return findPersonByInitials(trimmed);
+  return null;
+}
+function replaceRecognizedMentions(escapedText, keep){
+  try {
+    return String(escapedText || "").replace(/(^|[\s([{])@([\p{L}\p{N}_][\p{L}\p{N}_.-]{0,48})/gu, (full, pre, token) => {
+      const person = matchPersonFromToken(token);
+      if (!person) return full;
+      const used = normalizeInitials(person.initials);
+      const rest = token.slice(used.length);
+      if (rest && !/^[.,;:!?)\]]+$/.test(rest) && initialsKey(token) !== initialsKey(used)) return full;
+      return pre + keep(mentionHtml(person)) + rest;
+    });
+  } catch(_){
+    return escapedText;
+  }
+}
+function parsePersonLine(line){
+  const trimmed = String(line || "").trim();
+  if (!trimmed) return null;
+  const m = trimmed.match(/^(?:\d+[.)]\s+|[-*+]\s+)?\[@([^\]\s]+)\]\s+(.+)$/);
+  if (!m) return undefined;
+  let rest = m[2].trim();
+  let email = "";
+  const em = rest.match(/^(.*?)\s+<([^<>]+)>$/);
+  if (em){
+    rest = em[1].trim();
+    email = String(em[2] || "").replace(/\s+/g, "").replace(/[<>]/g, "").trim();
+  }
+  const name = sanitizePersonName(rest);
+  if (!name) return undefined;
+  return {
+    initials: normalizeInitials(m[1]),
+    name,
+    email,
+  };
+}
+function serializePeopleSection(){
+  if (!peopleDir.length) return "";
+  const lines = peopleDir.map(p => {
+    const email = String(p.email || "").replace(/[<>]/g, "").trim();
+    const mail = email ? ` <${email}>` : "";
+    return `- [@${normalizeInitials(p.initials)}] ${sanitizePersonName(p.name)}${mail}`;
+  });
+  return `## ${t("peopleHeading")}\n\n${lines.join("\n")}`;
+}
+function peopleByInitialsMap(){
+  const map = new Map();
+  peopleDir.forEach(p => map.set(initialsKey(p.initials), p));
+  return map;
+}
+function mentionEl(person){
+  const span = document.createElement("span");
+  span.className = "mention";
+  span.setAttribute("contenteditable", "false");
+  span.dataset.initials = person.initials;
+  span.title = personTitle(person);
+  span.textContent = "@" + person.initials;
+  return span;
+}
+function polishMentions(root){
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node){
+      if (!node.nodeValue || node.nodeValue.indexOf("@") < 0) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("code, a, .mention")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => wrapMentionsInTextNode(node));
+}
+function wrapMentionsInTextNode(node){
+  const text = node.nodeValue || "";
+  const re = /(^|[\s([{])@([\p{L}\p{N}_][\p{L}\p{N}_.-]{0,48})/gu;
+  let last = 0;
+  let match;
+  const frag = document.createDocumentFragment();
+  let changed = false;
+  while ((match = re.exec(text))){
+    const person = matchPersonFromToken(match[2]);
+    if (!person) continue;
+    const used = person.initials;
+    const tokenStart = match.index + match[1].length;
+    const afterToken = tokenStart + 1 + used.length;
+    const rest = match[2].slice(used.length);
+    if (rest && !/^[.,;:!?)\]]+$/.test(rest)) continue;
+    frag.appendChild(document.createTextNode(text.slice(last, tokenStart)));
+    frag.appendChild(mentionEl(person));
+    if (rest) frag.appendChild(document.createTextNode(rest));
+    last = afterToken + rest.length;
+    changed = true;
+  }
+  if (!changed) return;
+  frag.appendChild(document.createTextNode(text.slice(last)));
+  node.parentNode.replaceChild(frag, node);
+}
+function replaceInitialsInText(text, oldInit, newInit){
+  const oldKey = normalizeInitials(oldInit);
+  const next = normalizeInitials(newInit);
+  if (!oldKey || !next || oldKey === next) return text;
+  const re = new RegExp("(^|[^\\p{L}\\p{N}_])@" + oldKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}_.-])", "gu");
+  return String(text || "").replace(re, "$1@" + next);
+}
+function rewriteMentionsInBodies(oldInit, newInit){
+  let changed = false;
+  $$(".body", els.tops).forEach(body => {
+    const md = blocksMD(body);
+    const next = replaceInitialsInText(md, oldInit, newInit);
+    if (next === md) return;
+    body.innerHTML = parseMarkdown(next) || EMPTY_BODY;
+    stripEmbeddedMedia(body);
+    polishLinks(body, { renumber: false });
+    polishMentions(body);
+    changed = true;
+  });
+  const people = peopleValue();
+  const nextPeople = replaceInitialsInText(people, oldInit, newInit);
+  if (nextPeople !== people){
+    setPeopleValue(nextPeople);
+    paintPeople();
+    changed = true;
+  }
+  if (changed){
+    refreshCitations();
+    showToast(t("mentionUpdated"));
+  }
+  return changed;
+}
 function linkLabelFromHref(href){
   try { return new URL(href).hostname.replace(/^www\./, "") || href; }
   catch(_){ return href; }
@@ -2329,7 +2688,8 @@ function serializeDocument(){
     const b = blocksMD($(".body", top));
     return `## ${topTitle}\n\n${b}`.trim();
   });
-  return `<!--minitmine id="${id}" updated="${updated}"-->\n# ${title}\n\n${meta ? meta + "\n\n" : ""}${tops.join("\n\n")}\n`;
+  const people = serializePeopleSection();
+  return `<!--minitmine id="${id}" updated="${updated}"-->\n# ${title}\n\n${meta ? meta + "\n\n" : ""}${people ? people + "\n\n" : ""}${tops.join("\n\n")}\n`;
 }
 
 function parseDocument(md){
@@ -2344,12 +2704,30 @@ function parseDocument(md){
   const lines = raw.split("\n");
   let title = "", meta = [], tops = [], cur = null, seenTitle = false;
   let links = [];
+  let people = [];
   for (let i = 0; i < lines.length; i++){
     const line = lines[i];
     let m;
     if (!seenTitle && (m = line.match(/^#\s+(.*)$/))){ title = m[1].trim(); seenTitle = true; continue; }
     if ((m = line.match(/^##\s+(.*)$/))){
       const heading = m[1].trim();
+      if (!cur && PEOPLE_HEAD_RE.test(heading)){
+        const items = [];
+        let j = i + 1;
+        let onlyPeople = true;
+        for (; j < lines.length; j++){
+          if (/^##\s+/.test(lines[j])) break;
+          if (!lines[j].trim()) continue;
+          const item = parsePersonLine(lines[j]);
+          if (!item){ onlyPeople = false; break; }
+          items.push(item);
+        }
+        if (onlyPeople){
+          people = normalizePeople(people.concat(items));
+          i = j - 1;
+          continue;
+        }
+      }
       if (!cur && LINKS_HEAD_RE.test(heading)){
         const items = [];
         let j = i + 1;
@@ -2373,13 +2751,14 @@ function parseDocument(md){
     if (!cur){ if (line.trim()) meta.push(line.trim()); }
     else cur.body.push(line);
   }
-  if (!tops.length) tops = [{ id: uid(), title: t("minutesFallback"), body: lines.filter(l => !/^#\s/.test(l) && !/^##\s+(links|materials|materialien|unterlagen)\s*$/i.test(l)) }];
+  if (!tops.length) tops = [{ id: uid(), title: t("minutesFallback"), body: lines.filter(l => !/^#\s/.test(l) && !/^##\s+(links|materials|materialien|unterlagen|people|personen)\s*$/i.test(l)) }];
   return {
     id,
     updatedAt,
     title: isUnsetTitle(title) ? "" : title,
     meta: meta.join(" · "),
     links,
+    people: normalizePeople(people),
     tops: tops.map(t => ({ id: t.id, title: t.title, bodyMD: t.body.join("\n").trim() })),
   };
 }
@@ -2486,6 +2865,7 @@ function createTop({ id = uid(), title = "", bodyMD = "", fromMerge = false } = 
   body.innerHTML = parseMarkdown(bodyMD) || EMPTY_BODY;
   stripEmbeddedMedia(body);
   polishLinks(body, { renumber: false });
+  polishMentions(body);
   $(".del", el).addEventListener("click", () => deleteTop(el));
   setupDrag(el);
   return el;
@@ -2561,12 +2941,17 @@ function applyLinks(list){
 
 function render(doc){
   els.title.textContent = isUnsetTitle(doc.title) ? "" : (doc.title || "");
+  applyPeople(doc.people || []);
   applyMeta(doc.meta || "");
   applyLinks(doc.links || doc.materials || []);
   els.tops.innerHTML = "";
   (doc.tops.length ? doc.tops : [{ title:"", bodyMD:"" }]).forEach(t => els.tops.appendChild(createTop(t)));
   adoptOrphanLinks(doc.links || doc.materials || []);
   refreshCitations();
+  $$(".body", els.tops).forEach(polishMentions);
+  paintPeople();
+  hideMentionPop();
+  hidePersonCard();
   renumber();
   stripEditedFromMeta();
   refreshPageTitle();
@@ -3146,7 +3531,7 @@ function sanitizeBodyMarkup(root){
       changed = true;
       return;
     }
-    if (tag === "SPAN" && !el.classList.contains("task-label")){
+    if (tag === "SPAN" && !el.classList.contains("task-label") && !el.classList.contains("mention")){
       el.replaceWith(...el.childNodes);
       changed = true;
       return;
@@ -3157,7 +3542,7 @@ function sanitizeBodyMarkup(root){
         || (tag === "MARK" && (name === "class" || name === "data-decision" || name === "data-important" || name === "data-label"))
         || (tag === "LI" && name === "class")
         || (tag === "UL" && name === "class")
-        || (tag === "SPAN" && name === "class")
+        || (tag === "SPAN" && (name === "class" || (el.classList.contains("mention") && (name === "contenteditable" || name === "data-initials" || name === "title"))))
         || (tag === "INPUT" && (name === "type" || name === "contenteditable" || name === "checked"));
       if (!keep){ el.removeAttribute(attr.name); changed = true; }
     });
@@ -3256,7 +3641,9 @@ els.tops.addEventListener("input", e => {
     sanitizeBodyMarkup(body);
     polishMark("decision", body);
     polishMark("important", body);
+    polishMentions(body);
     refreshCitations();
+    updateMentionPop();
   }
   const topTitle = e.target.closest(".top-title");
   if (topTitle) flattenPlainField(topTitle, true);
@@ -3277,6 +3664,7 @@ els.tops.addEventListener("focusout", e => {
   const body = e.target.closest && e.target.closest(".body");
   if (body){
     autolinkRoot(body);
+    polishMentions(body);
     refreshCitations();
     scheduleSave();
   }
@@ -3311,11 +3699,18 @@ els.people.addEventListener("input", () => {
   flattenPlainField(els.people, true);
   if (!cleanTitle(els.people)) els.people.textContent = "";
   refreshPeopleNudge();
+  updateMentionPop();
   scheduleSave();
 });
+function mentionUiHoldsFocus(){
+  const active = document.activeElement;
+  return !!(active && ((els.mentionPop && els.mentionPop.contains(active)) || (els.personCard && els.personCard.contains(active))));
+}
 function commitPeopleEdit(){
   if (!els.people.classList.contains("is-editing")) return;
+  if (mentionUiHoldsFocus() || mentionPopOpen()) return;
   endPeopleEdit();
+  hideMentionPop();
   scheduleSave();
 }
 els.people.addEventListener("focus", () => beginPeopleEdit());
@@ -3323,7 +3718,7 @@ els.people.addEventListener("blur", commitPeopleEdit);
 els.people.addEventListener("focusout", commitPeopleEdit);
 document.addEventListener("pointerdown", e => {
   if (!els.people.classList.contains("is-editing")) return;
-  if (e.target.closest && e.target.closest("#docPeople")) return;
+  if (e.target.closest && e.target.closest("#docPeople, #mentionPop, #personCard")) return;
   commitPeopleEdit();
 }, true);
 els.headerPeople.addEventListener("focus", () => beginHeaderPeopleEdit());
@@ -3335,6 +3730,7 @@ els.headerPeople.addEventListener("input", () => {
   setPeopleValue(els.headerPeople.textContent);
   refreshPeopleNudge();
   paintPeople();
+  updateMentionPop();
   scheduleSave();
 });
 els.headerPeople.addEventListener("blur", commitHeaderPeopleEdit);
@@ -3347,7 +3743,7 @@ els.headerPeople.addEventListener("focusout", () => {
 });
 document.addEventListener("pointerdown", e => {
   if (!els.headerPeople.classList.contains("is-editing")) return;
-  if (e.target.closest && e.target.closest("#headerPeople")) return;
+  if (e.target.closest && e.target.closest("#headerPeople, #mentionPop, #personCard")) return;
   commitHeaderPeopleEdit();
 }, true);
 els.people.addEventListener("mousedown", e => {
@@ -3362,6 +3758,13 @@ els.people.addEventListener("click", e => {
     const expanded = els.people.classList.toggle("is-expanded");
     more.hidden = expanded;
     if (!expanded) fitPeopleBadges();
+    return;
+  }
+  const badge = e.target.closest(".person.is-known");
+  if (badge && !els.people.classList.contains("is-editing")){
+    e.preventDefault();
+    e.stopPropagation();
+    openPersonCard(badge.dataset.personId, badge);
     return;
   }
   if (!els.people.classList.contains("is-editing")){
@@ -3513,10 +3916,18 @@ els.tops.addEventListener("paste", e => {
    ------------------------------------------------------------ */
 document.addEventListener("keydown", e => {
   if (handleUndoKey(e)) return;
+  if (handleMentionKey(e)) return;
+  if (e.key === "Escape" && els.personCard && !els.personCard.hidden){
+    e.preventDefault();
+    hidePersonCard();
+    return;
+  }
   /* plain form fields (library search, checkboxes) keep their keys */
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")){
     if (e.key === "Escape"){
       e.preventDefault();
+      if (mentionPopOpen()){ hideMentionPop(); return; }
+      if (els.personCard && !els.personCard.hidden){ hidePersonCard(); return; }
       if (!els.linkDialog.hidden){ escapeLinkChip(); return; }
       if (els.pdfOptionsDialog.classList.contains("show")){ closePdfOptionsDialog(); return; }
       if (els.shareDialog.classList.contains("show")){ closeShareDialog({ revert: true }); return; }
@@ -3553,6 +3964,8 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key === "Escape"){
+    if (mentionPopOpen()){ e.preventDefault(); hideMentionPop(); return; }
+    if (els.personCard && !els.personCard.hidden){ e.preventDefault(); hidePersonCard(); return; }
     if (!els.linkDialog.hidden){
       e.preventDefault();
       escapeLinkChip();
@@ -4346,6 +4759,376 @@ document.addEventListener("mousedown", e => {
 });
 
 /* ------------------------------------------------------------
+   People directory, @-mention autocomplete, person card
+   ------------------------------------------------------------ */
+let mentionState = null;
+let mentionActive = 0;
+let mentionInitialsTouched = false;
+let personCardId = null;
+
+function hideMentionPop(){
+  if (!els.mentionPop) return;
+  els.mentionPop.hidden = true;
+  els.mentionForm.hidden = true;
+  els.mentionList.hidden = false;
+  mentionState = null;
+  mentionActive = 0;
+  mentionInitialsTouched = false;
+}
+function hidePersonCard(){
+  if (!els.personCard) return;
+  els.personCard.hidden = true;
+  els.personForm.hidden = true;
+  els.personView.hidden = false;
+  personCardId = null;
+}
+function mentionHostFromNode(node){
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  if (!el || !el.closest) return null;
+  if (el.closest(".body")) return el.closest(".body");
+  if (els.people && (el === els.people || el.closest("#docPeople")) && els.people.classList.contains("is-editing")) return els.people;
+  if (els.headerPeople && (el === els.headerPeople || el.closest("#headerPeople"))) return els.headerPeople;
+  return null;
+}
+function readMentionQuery(){
+  const sel = getSelection();
+  if (!sel || !sel.isCollapsed || !sel.rangeCount) return null;
+  const node = sel.anchorNode;
+  if (!node || node.nodeType !== 3) return null;
+  const host = mentionHostFromNode(node);
+  if (!host) return null;
+  const before = node.textContent.slice(0, sel.anchorOffset);
+  const m = before.match(/(^|[\s\u00a0])@([^\s@]*)$/u);
+  if (!m && !/^@([^\s@]*)$/u.test(before)) return null;
+  const query = m ? m[2] : before.slice(1);
+  return { host, node, query, atOffset: sel.anchorOffset - query.length - 1 };
+}
+function caretRect(){
+  const sel = getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  const range = sel.getRangeAt(0).cloneRange();
+  range.collapse(true);
+  const rects = range.getClientRects();
+  if (rects.length) return rects[0];
+  const marker = document.createElement("span");
+  marker.textContent = "\u200b";
+  range.insertNode(marker);
+  const rect = marker.getBoundingClientRect();
+  marker.remove();
+  return rect;
+}
+function placeFloating(el, rect){
+  if (!el || !rect) return;
+  const pad = 8;
+  el.hidden = false;
+  const box = el.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 6;
+  if (left + box.width > window.innerWidth - pad) left = window.innerWidth - box.width - pad;
+  if (left < pad) left = pad;
+  if (top + box.height > window.innerHeight - pad) top = Math.max(pad, rect.top - box.height - 6);
+  el.style.left = Math.round(left) + "px";
+  el.style.top = Math.round(top) + "px";
+}
+function filterPeople(query){
+  const q = String(query || "").replace(/^@/, "").trim().toLowerCase();
+  if (!q) return peopleDir.slice();
+  return peopleDir.filter(p =>
+    p.initials.toLowerCase().includes(q) ||
+    p.name.toLowerCase().includes(q) ||
+    String(p.email || "").toLowerCase().includes(q)
+  );
+}
+function renderMentionList(query){
+  const matches = filterPeople(query);
+  els.mentionList.replaceChildren();
+  matches.forEach((person, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mention-item" + (idx === mentionActive ? " is-active" : "");
+    btn.setAttribute("role", "option");
+    btn.dataset.personId = person.id;
+    const id = document.createElement("span");
+    id.className = "mention-id";
+    id.textContent = "@" + person.initials;
+    const meta = document.createElement("span");
+    meta.className = "mention-meta";
+    meta.textContent = person.email ? person.name + " · " + person.email : person.name;
+    btn.appendChild(id);
+    btn.appendChild(meta);
+    els.mentionList.appendChild(btn);
+  });
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "mention-add" + (mentionActive === matches.length ? " is-active" : "");
+  add.dataset.mentionAdd = "1";
+  add.textContent = "+ " + t("mentionAdd");
+  els.mentionList.appendChild(add);
+  const max = matches.length;
+  if (mentionActive > max) mentionActive = max;
+}
+function updateMentionPop(){
+  if (!els.mentionPop) return;
+  if (!els.mentionForm.hidden && mentionState){
+    placeFloating(els.mentionPop, mentionState.rect || caretRect());
+    return;
+  }
+  const found = readMentionQuery();
+  if (!found){
+    if (els.mentionForm.hidden) hideMentionPop();
+    return;
+  }
+  mentionState = found;
+  mentionState.rect = caretRect();
+  mentionState.endOffset = found.atOffset + 1 + String(found.query || "").length;
+  els.mentionForm.hidden = true;
+  els.mentionList.hidden = false;
+  mentionActive = 0;
+  renderMentionList(found.query);
+  placeFloating(els.mentionPop, mentionState.rect);
+}
+function insertMentionInitials(initials){
+  const found = mentionState || readMentionQuery();
+  if (!found) return;
+  const host = found.host;
+  host.focus();
+  const sel = getSelection();
+  const node = found.node;
+  if (!node || !host.contains(node)) return;
+  const start = Math.max(0, found.atOffset);
+  const end = Math.min(
+    node.textContent.length,
+    found.endOffset != null ? found.endOffset : start + 1 + String(found.query || "").length
+  );
+  const range = document.createRange();
+  range.setStart(node, Math.min(start, node.textContent.length));
+  range.setEnd(node, Math.max(start, end));
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.execCommand("insertText", false, "@" + normalizeInitials(initials) + " ");
+  if (host.classList && host.classList.contains("body")) polishMentions(host);
+  if (host === els.people || host === els.headerPeople){
+    setPeopleValue(host === els.headerPeople ? els.headerPeople.textContent : els.people.textContent);
+  }
+  hideMentionPop();
+  scheduleSave();
+}
+function openMentionAddForm(){
+  if (!mentionState) mentionState = readMentionQuery() || { host: document.activeElement, query: "", rect: caretRect() };
+  els.mentionList.hidden = true;
+  els.mentionForm.hidden = false;
+  els.mentionName.value = "";
+  els.mentionInitials.value = "";
+  els.mentionEmail.value = "";
+  mentionInitialsTouched = false;
+  els.mentionFormSave.textContent = t("mentionAdd");
+  placeFloating(els.mentionPop, mentionState.rect || caretRect());
+  els.mentionName.focus();
+}
+function addPersonFromForm({ name, initials, email, insert }){
+  const cleanName = sanitizePersonName(name);
+  if (!cleanName) return null;
+  const person = {
+    id: uuid(),
+    initials: uniquePeopleInitials(normalizeInitials(initials) || suggestInitials(cleanName)),
+    name: cleanName,
+    email: String(email || "").replace(/\s+/g, "").replace(/[<>]/g, "").trim(),
+  };
+  peopleDir = normalizePeople(peopleDir.concat([person]));
+  const saved = findPersonById(person.id) || peopleDir[peopleDir.length - 1];
+  if (insert) insertMentionInitials(saved.initials);
+  paintPeople();
+  scheduleSave();
+  return saved;
+}
+function openPersonCard(id, anchor){
+  const person = findPersonById(id);
+  if (!person) return;
+  hideMentionPop();
+  personCardId = person.id;
+  els.personView.hidden = false;
+  els.personForm.hidden = true;
+  els.personCardName.textContent = person.name;
+  els.personCardMail.replaceChildren();
+  if (person.email){
+    els.personCardMail.hidden = false;
+    if (isValidEmail(person.email)){
+      const a = document.createElement("a");
+      a.href = "mailto:" + person.email;
+      a.textContent = person.email;
+      a.rel = "noopener noreferrer";
+      els.personCardMail.appendChild(a);
+    } else {
+      els.personCardMail.textContent = person.email;
+    }
+    els.personCopyEmail.hidden = false;
+  } else {
+    els.personCardMail.hidden = true;
+    els.personCopyEmail.hidden = true;
+  }
+  const rect = (anchor && anchor.getBoundingClientRect()) || caretRect() || { left: 24, bottom: 24, top: 24 };
+  placeFloating(els.personCard, rect);
+}
+function openPersonEditForm(){
+  const person = findPersonById(personCardId);
+  if (!person) return;
+  els.personView.hidden = true;
+  els.personForm.hidden = false;
+  els.personName.value = person.name;
+  els.personInitials.value = person.initials;
+  els.personEmail.value = person.email || "";
+  els.personName.focus();
+}
+function savePersonEdit(){
+  const person = findPersonById(personCardId);
+  if (!person) return;
+  const name = sanitizePersonName(els.personName.value);
+  if (!name) return;
+  const oldInit = person.initials;
+  const initials = uniquePeopleInitials(normalizeInitials(els.personInitials.value) || suggestInitials(name), person.id);
+  const email = String(els.personEmail.value || "").replace(/\s+/g, "").replace(/[<>]/g, "").trim();
+  peopleDir = peopleDir.map(p => p.id === person.id ? { ...p, name, initials, email } : p);
+  peopleDir = normalizePeople(peopleDir);
+  if (initialsKey(oldInit) !== initialsKey(initials)) rewriteMentionsInBodies(oldInit, initials);
+  $$(".body .mention", els.tops).forEach(span => {
+    const current = findPersonByInitials(span.dataset.initials);
+    if (!current) return;
+    span.title = personTitle(current);
+    span.textContent = "@" + current.initials;
+    span.dataset.initials = current.initials;
+  });
+  paintPeople();
+  hidePersonCard();
+  scheduleSave();
+}
+function deletePerson(id){
+  peopleDir = peopleDir.filter(p => p.id !== id);
+  $$(".body", els.tops).forEach(body => {
+    $$(".mention", body).forEach(span => {
+      if (!findPersonByInitials(span.dataset.initials)){
+        span.replaceWith(document.createTextNode(span.textContent || ""));
+      }
+    });
+  });
+  paintPeople();
+  hidePersonCard();
+  scheduleSave();
+}
+function mentionPopOpen(){
+  return els.mentionPop && !els.mentionPop.hidden;
+}
+function handleMentionKey(e){
+  if (!mentionPopOpen()) return false;
+  if (!els.mentionForm.hidden){
+    if (e.key === "Escape"){
+      e.preventDefault();
+      hideMentionPop();
+      return true;
+    }
+    return false;
+  }
+  const items = $$("#mentionList button");
+  if (e.key === "Escape"){
+    e.preventDefault();
+    hideMentionPop();
+    return true;
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    if (!items.length) return true;
+    mentionActive = e.key === "ArrowDown"
+      ? (mentionActive + 1) % items.length
+      : (mentionActive - 1 + items.length) % items.length;
+    items.forEach((btn, idx) => btn.classList.toggle("is-active", idx === mentionActive));
+    return true;
+  }
+  if (e.key === "Enter" || e.key === "Tab"){
+    e.preventDefault();
+    const btn = items[mentionActive] || items[0];
+    if (btn) btn.click();
+    return true;
+  }
+  return false;
+}
+
+els.mentionPop.addEventListener("mousedown", e => {
+  if (e.target.closest("input,button")) return;
+  e.preventDefault();
+});
+els.mentionList.addEventListener("mousedown", e => { e.preventDefault(); });
+els.mentionList.addEventListener("click", e => {
+  const add = e.target.closest("[data-mention-add]");
+  if (add){ openMentionAddForm(); return; }
+  const item = e.target.closest("[data-person-id]");
+  if (!item) return;
+  const person = findPersonById(item.dataset.personId);
+  if (person) insertMentionInitials(person.initials);
+});
+els.mentionName.addEventListener("input", () => {
+  if (mentionInitialsTouched) return;
+  els.mentionInitials.value = uniquePeopleInitials(suggestInitials(els.mentionName.value));
+});
+els.mentionInitials.addEventListener("input", () => { mentionInitialsTouched = true; });
+els.mentionFormCancel.addEventListener("click", () => hideMentionPop());
+els.mentionForm.addEventListener("submit", e => {
+  e.preventDefault();
+  addPersonFromForm({
+    name: els.mentionName.value,
+    initials: els.mentionInitials.value,
+    email: els.mentionEmail.value,
+    insert: true,
+  });
+});
+els.personCopyEmail.addEventListener("click", async () => {
+  const person = findPersonById(personCardId);
+  if (!person || !person.email) return;
+  try {
+    await navigator.clipboard.writeText(person.email);
+    showToast(t("mentionEmailCopied"));
+  } catch(_){
+    showToast(t("linkCopyError"), null, null, { danger: true });
+  }
+});
+els.personEdit.addEventListener("click", openPersonEditForm);
+els.personDelete.addEventListener("click", () => { if (personCardId) deletePerson(personCardId); });
+els.personFormCancel.addEventListener("click", () => {
+  els.personForm.hidden = true;
+  els.personView.hidden = false;
+});
+els.personForm.addEventListener("submit", e => {
+  e.preventDefault();
+  savePersonEdit();
+});
+els.personCard.addEventListener("mousedown", e => {
+  if (e.target.closest("input,button,a")) return;
+  e.preventDefault();
+});
+document.addEventListener("click", e => {
+  const mention = e.target.closest && e.target.closest(".body .mention");
+  if (mention){
+    e.preventDefault();
+    const person = findPersonByInitials(mention.dataset.initials);
+    if (person) openPersonCard(person.id, mention);
+    return;
+  }
+  if (els.personCard && !els.personCard.hidden && !els.personCard.contains(e.target) && !(e.target.closest && e.target.closest(".mention, .person.is-known"))){
+    hidePersonCard();
+  }
+  if (mentionPopOpen() && !els.mentionPop.contains(e.target) && !mentionHostFromNode(e.target)){
+    hideMentionPop();
+  }
+});
+document.addEventListener("keyup", e => {
+  if (e.key === "Escape" || e.key === "Enter" || e.key === "Tab" || e.key === "ArrowDown" || e.key === "ArrowUp") return;
+  if (mentionHostFromNode(e.target) || (e.target.closest && e.target.closest(".body, #docPeople, #headerPeople"))) updateMentionPop();
+});
+document.addEventListener("selectionchange", () => {
+  if (!mentionPopOpen() || !els.mentionForm.hidden) return;
+  const found = readMentionQuery();
+  if (!found) hideMentionPop();
+});
+
+/* ------------------------------------------------------------
    Themes — light · dark · sunset, remembered per browser
    ------------------------------------------------------------ */
 const THEMES = [
@@ -4668,7 +5451,7 @@ let saveTimerMsg;
 let shareBaseline = "";
 function docFingerprint(){
   const d = collectCurrentDoc();
-  return JSON.stringify([d.title, d.meta, d.links, d.tops.map(t => [t.title, t.bodyMD])]);
+  return JSON.stringify([d.title, d.meta, d.links, d.people, d.tops.map(t => [t.title, t.bodyMD])]);
 }
 function isDocPending(){
   return !!shareBaseline && docFingerprint() !== shareBaseline;
@@ -4786,6 +5569,7 @@ function captureUndoState(){
     extras: metaExtras.slice(),
     peopleNudge,
     links: uniqueLinks(links),
+    peopleDir: normalizePeople(peopleDir),
     tops: $$(".top", els.tops).map(top => ({
       id: top.dataset.id || uid(),
       title: $(".top-title", top).textContent || "",
@@ -4802,6 +5586,7 @@ function undoFingerprint(state){
     people: state.people,
     extras: state.extras,
     links: state.links,
+    peopleDir: state.peopleDir,
     tops: state.tops,
   });
 }
@@ -4845,6 +5630,7 @@ function restoreUndoState(state){
     els.people.classList.remove("is-editing", "is-expanded");
     if (els.headerPeople) els.headerPeople.classList.remove("is-editing");
     setPeopleValue(state.people || "");
+    applyPeople(state.peopleDir || []);
     refreshPeopleNudge();
     paintPeople();
     applyLinks(state.links || state.materials || []);
@@ -4853,6 +5639,7 @@ function restoreUndoState(state){
     tops.forEach(top => els.tops.appendChild(createTop(top)));
     adoptOrphanLinks(state.links || state.materials || []);
     refreshCitations();
+    $$(".body", els.tops).forEach(polishMentions);
     renumber();
     refreshPageTitle();
     restoreFocusHint(state.focus);
@@ -4931,6 +5718,7 @@ function makeEntry(doc){
     id: isUuid(doc.id) ? doc.id : uuid(),
     title: doc.title || "", meta: doc.meta || "",
     links: uniqueLinks(doc.links || doc.materials),
+    people: normalizePeople(doc.people),
     tops: (doc.tops && doc.tops.length ? doc.tops : [{ title:"", bodyMD:"" }])
       .map(top => {
         const entry = {
@@ -4978,6 +5766,18 @@ function normTopMatchTitle(title){
 }
 /* Local minute already saved: keep local title, meta, links, and TOPs.
    Append incoming TOPs whose titles are not already on the local minute. */
+function mergePeople(localList, incomingList){
+  const merged = normalizePeople(localList);
+  const taken = new Set(merged.map(p => initialsKey(p.initials)));
+  const ids = new Set(merged.map(p => p.id));
+  normalizePeople(incomingList).forEach(person => {
+    if (ids.has(person.id) || taken.has(initialsKey(person.initials))) return;
+    merged.push(person);
+    ids.add(person.id);
+    taken.add(initialsKey(person.initials));
+  });
+  return merged;
+}
 function mergeIncomingShareTops(local, incoming){
   const localTops = (local.tops && local.tops.length ? local.tops : [{ title:"", bodyMD:"" }])
     .map(top => ({ id: top.id || uid(), title: top.title || "", bodyMD: top.bodyMD || "" }));
@@ -4999,6 +5799,7 @@ function mergeIncomingShareTops(local, incoming){
     title: local.title,
     meta: local.meta,
     links: local.links || local.materials,
+    people: mergePeople(local.people, incoming.people),
     tops: merged,
     createdAt: local.createdAt,
     updatedAt: local.updatedAt,
@@ -5029,6 +5830,7 @@ function upsertSharedNote(shared){
       title: shared.title || "",
       meta: shared.meta || "",
       links: uniqueLinks(shared.links || shared.materials),
+      people: normalizePeople(shared.people),
       tops,
       updatedAt: Math.max(old.updatedAt || 0, shared.updatedAt || 0, now),
     };
@@ -5046,6 +5848,7 @@ function collectCurrentDoc(){
     id: library.currentId,
     title: cleanTitle(els.title), meta: composeMeta(),
     links: uniqueLinks(links),
+    people: normalizePeople(peopleDir),
     tops: $$(".top", els.tops).map(top => {
       const entry = {
         id: top.dataset.id,
@@ -5078,6 +5881,7 @@ function syncCurrent(touch){
     pendingShare.title = data.title;
     pendingShare.meta = data.meta;
     pendingShare.links = data.links;
+    pendingShare.people = data.people;
     pendingShare.tops = data.tops;
     if (touch){
       const now = Date.now();
@@ -5090,8 +5894,8 @@ function syncCurrent(touch){
   const idx = library.docs.findIndex(d => d.id === library.currentId);
   if (idx < 0) return; /* never invent a stored note implicitly */
   const old = library.docs[idx];
-  const changed = JSON.stringify([data.title, data.meta, data.links, data.tops]) !==
-                  JSON.stringify([old.title, old.meta, old.links || old.materials, old.tops]);
+  const changed = JSON.stringify([data.title, data.meta, data.links, data.people, data.tops]) !==
+                  JSON.stringify([old.title, old.meta, old.links || old.materials, old.people || [], old.tops]);
   const now = Date.now();
   library.docs[idx] = {
     ...old,
@@ -5176,6 +5980,7 @@ async function loadStoredLibrary(){
         migratedLinks = true;
       }
       if (doc.materials){ delete doc.materials; migratedLinks = true; }
+      doc.people = normalizePeople(doc.people);
     });
     if (migrateDocIds() || migratedLinks) persistLibrary();
     return true;
@@ -5205,6 +6010,7 @@ function renderLibrary(){
       if (!q) return true;
       const hay = [doc.title, doc.meta, meetingCode(doc.id),
         ...((doc.links || doc.materials || []).flatMap(item => [item.label, item.href])),
+        ...((doc.people || []).flatMap(item => [item.initials, item.name, item.email])),
         ...doc.tops.flatMap(top => [top.title, top.bodyMD])].join("\n").toLowerCase();
       return hay.includes(q);
     });
@@ -5269,7 +6075,7 @@ function switchDoc(id){
 }
 function blankMinute(){
   const today = new Date().toLocaleDateString(LOCALE, { weekday:"long", day:"numeric", month:"long", year:"numeric" });
-  return { title: "", meta: today + " · ", links: [], tops: [{ title:"", bodyMD:"" }] };
+  return { title: "", meta: today + " · ", links: [], people: [], tops: [{ title:"", bodyMD:"" }] };
 }
 function createMinute(){
   if (pendingShare) discardPendingShare();
@@ -5760,6 +6566,7 @@ const STARTER = () => {
     title: "",
     meta: today + " · " + t("participants"),
     links: [],
+    people: [],
     tops: t("starterTops"),
   };
 };
