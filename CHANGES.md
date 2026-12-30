@@ -1,3 +1,8 @@
+0.6.0: Merge added TOPs from a returned share
+- Opening a share whose minute id already exists locally keeps the local minute and appends TOPs that were added in the incoming share. Existing local TOPs stay as they are.
+- Each newly added TOP is marked with a small superscript "new" / "neu" on its title until Save. After Save the label is removed and the added TOP remains.
+- The share still stays in memory until Save; a matching local minute is not overwritten before that.
+
 0.5.0: Title focus and quiet fields while editing
 - Creating a new minute focuses the note title, so you can name the meeting first.
 - While a field is being edited (title, date, participants, TOP title, or TOP body), the other editable fields turn quiet grey. The field you are editing stays at full contrast. Colors return when editing ends.

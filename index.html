@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.5.0">
+<meta name="version" content="0.6.0">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-dyciTX4OXxfbRi8UBJABfB2m+vAIoSfN0fAvw/i0gHw='; script-src-attr 'none'; style-src 'sha256-yJsM/JbEVzQ6nfKpiRxGiYD0mPOFUMcXs4UhE73mkdo='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-fI3f2hNCWfITwO1Ma9oiJ71Um++BL8Ebf1GHU1yK4WA='; script-src-attr 'none'; style-src 'sha256-o2xb1GaDx771eA9f3ms7T/7i6hK02wQbjbNu7lti4ZA='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -546,6 +546,9 @@
   .top.drop-before{box-shadow:0 -2px 0 var(--accent)}
   .top.drop-after{box-shadow:0 2px 0 var(--accent)}
 
+  .top-title-row{
+    display:flex;align-items:baseline;gap:6px;min-width:0;
+  }
   .top-title{
     position:relative;
     font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.25;
@@ -553,6 +556,12 @@
     margin:0 -4px;border-radius:6px;cursor:text;
     width:fit-content;max-width:100%;
     transition:color .3s ease, background .2s ease, outline-color .2s ease;
+  }
+  .top-new{
+    flex:none;
+    font-family:var(--sans);font-size:10px;font-weight:600;
+    letter-spacing:.04em;line-height:1;color:var(--muted);
+    user-select:none;pointer-events:none;
   }
   .top-title:empty::before{content:attr(data-placeholder);color:var(--faint);pointer-events:none}
   .top-title:hover:not(:focus), .body:hover:not(:focus){
@@ -1099,6 +1108,7 @@
       font-family:inherit;background:transparent;box-shadow:none;outline:none;
     }
     .top-title{font-size:calc(var(--print-size, 12pt) * 1.15);font-weight:650}
+    .top-new{display:none !important}
     .body{font-size:var(--print-size, 12pt);line-height:1.4}
     #docTitle::after,#docMeta::after,#docPeople::after,#headerTitle::after,#headerPeople::after,.top-title::after,.body::after{content:none !important}
     .top:hover,.top:focus-within{background:transparent !important}
@@ -1543,6 +1553,7 @@ const STR = {
   topTitlePh: ["TOP title…","TOP-Titel …"],
   bodyPh: ["Write… mark text to tag it Important, Decision, Todo, or Link","Schreiben … Text markieren für Wichtig, Beschluss, Todo oder Link"],
   addTop: ["Add TOP","TOP hinzufügen"],
+  mergedTopNew: ["new","neu"],
   addTopTitle: ["Add TOP — Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac)","TOP hinzufügen — Ctrl+Enter (Windows/Linux) oder Cmd+Enter (Mac)"],
   drag: ["Drag to reorder","Ziehen zum Umsortieren"],
   deleteTop: ["Delete TOP","TOP löschen"],
@@ -1674,6 +1685,7 @@ function applyI18n(){
   paintPeople();
   syncHeaderDoc();
   $$(".top-title").forEach(el => { el.dataset.placeholder = t("topTitlePh"); });
+  $$(".top-new").forEach(el => { el.textContent = t("mergedTopNew"); });
   $$(".body").forEach(el => { el.dataset.placeholder = t("bodyPh"); });
   els.pdfFooter.placeholder = t("pdfFooterPh");
   els.pdfOptionsDialog.setAttribute("aria-label", t("pdfOptionsTitle"));
@@ -2441,9 +2453,10 @@ async function decodeShare(payload){
 /* ------------------------------------------------------------
    TOP elements
    ------------------------------------------------------------ */
-function createTop({ id = uid(), title = "", bodyMD = "" } = {}){
+function createTop({ id = uid(), title = "", bodyMD = "", fromMerge = false } = {}){
   const el = document.createElement("article");
   el.className = "top"; el.dataset.id = id;
+  if (fromMerge) el.dataset.mergedNew = "1";
   el.innerHTML = `
     <div class="side">
       <span class="num"></span>
@@ -2457,10 +2470,18 @@ function createTop({ id = uid(), title = "", bodyMD = "" } = {}){
       </div>
     </div>
     <div>
-      <h2 class="top-title" contenteditable="true" spellcheck="true" data-placeholder="${t("topTitlePh")}"></h2>
+      <div class="top-title-row">
+        <h2 class="top-title" contenteditable="true" spellcheck="true" data-placeholder="${t("topTitlePh")}"></h2>
+      </div>
       <div class="body" contenteditable="true" spellcheck="true" data-placeholder="${t("bodyPh")}"></div>
     </div>`;
   $(".top-title", el).textContent = title;
+  if (fromMerge){
+    const mark = document.createElement("sup");
+    mark.className = "top-new";
+    mark.textContent = t("mergedTopNew");
+    $(".top-title-row", el).appendChild(mark);
+  }
   const body = $(".body", el);
   body.innerHTML = parseMarkdown(bodyMD) || EMPTY_BODY;
   stripEmbeddedMedia(body);
@@ -2572,6 +2593,7 @@ function deleteTop(el){
     id: el.dataset.id,
     title: cleanTitle($(".top-title", el)),
     bodyMD: blocksMD($(".body", el)),
+    fromMerge: el.dataset.mergedNew === "1",
   };
   if (tops.length === 1){
     $(".top-title", el).textContent = "";
@@ -4768,6 +4790,7 @@ function captureUndoState(){
       id: top.dataset.id || uid(),
       title: $(".top-title", top).textContent || "",
       bodyMD: blocksMD($(".body", top)),
+      fromMerge: top.dataset.mergedNew === "1",
     })),
     focus: captureFocusHint(),
   };
@@ -4909,11 +4932,15 @@ function makeEntry(doc){
     title: doc.title || "", meta: doc.meta || "",
     links: uniqueLinks(doc.links || doc.materials),
     tops: (doc.tops && doc.tops.length ? doc.tops : [{ title:"", bodyMD:"" }])
-      .map(top => ({
-        id: top.id || uid(),
-        title: top.title || "",
-        bodyMD: top.bodyMD || "",
-      })),
+      .map(top => {
+        const entry = {
+          id: top.id || uid(),
+          title: top.title || "",
+          bodyMD: top.bodyMD || "",
+        };
+        if (top.fromMerge) entry.fromMerge = true;
+        return entry;
+      }),
     createdAt: doc.createdAt || now,
     updatedAt: doc.updatedAt || now,
     editStartedAt: doc.editStartedAt || doc.createdAt || now,
@@ -4940,6 +4967,51 @@ function migrateDocIds(){
     changed = true;
   }
   return changed;
+}
+function normTopMatchTitle(title){
+  let s = String(title || "").replace(/\s+/g, " ").trim();
+  s = s.replace(/^TOP\s*\d+\s*[:.\-–—]\s*/i, "").trim();
+  if (!s) return "";
+  const lower = s.toLowerCase();
+  if (lower === "untitled top" || lower === "top ohne titel") return "";
+  return s;
+}
+/* Local minute already saved: keep local title, meta, links, and TOPs.
+   Append incoming TOPs whose titles are not already on the local minute. */
+function mergeIncomingShareTops(local, incoming){
+  const localTops = (local.tops && local.tops.length ? local.tops : [{ title:"", bodyMD:"" }])
+    .map(top => ({ id: top.id || uid(), title: top.title || "", bodyMD: top.bodyMD || "" }));
+  const used = localTops.map(() => false);
+  const merged = localTops.slice();
+  (incoming.tops || []).forEach(inc => {
+    const key = normTopMatchTitle(inc.title);
+    const idx = used.findIndex((taken, i) => !taken && normTopMatchTitle(localTops[i].title) === key);
+    if (idx >= 0){ used[idx] = true; return; }
+    merged.push({
+      id: uid(),
+      title: inc.title || "",
+      bodyMD: inc.bodyMD || "",
+      fromMerge: true,
+    });
+  });
+  return makeEntry({
+    id: local.id,
+    title: local.title,
+    meta: local.meta,
+    links: local.links || local.materials,
+    tops: merged,
+    createdAt: local.createdAt,
+    updatedAt: local.updatedAt,
+    editStartedAt: local.editStartedAt,
+    editEndedAt: local.editEndedAt,
+  });
+}
+function clearMergedTopLabels(){
+  $$(".top", els.tops).forEach(top => {
+    delete top.dataset.mergedNew;
+    const mark = $(".top-new", top);
+    if (mark) mark.remove();
+  });
 }
 /* Open a shared note by UUID: update the local copy if it exists,
    otherwise add it — never invent a second note for the same id. */
@@ -4974,11 +5046,15 @@ function collectCurrentDoc(){
     id: library.currentId,
     title: cleanTitle(els.title), meta: composeMeta(),
     links: uniqueLinks(links),
-    tops: $$(".top", els.tops).map(top => ({
-      id: top.dataset.id,
-      title: cleanTitle($(".top-title", top)),
-      bodyMD: blocksMD($(".body", top)),
-    })),
+    tops: $$(".top", els.tops).map(top => {
+      const entry = {
+        id: top.dataset.id,
+        title: cleanTitle($(".top-title", top)),
+        bodyMD: blocksMD($(".body", top)),
+      };
+      if (top.dataset.mergedNew === "1") entry.fromMerge = true;
+      return entry;
+    }),
   };
 }
 let pendingShare = null; /* shared link open in memory — not stored until Save */
@@ -5057,6 +5133,7 @@ function savePendingShare(){
   const { entry, synced } = upsertSharedNote(snapshot);
   persistLibrary();
   renderLibrary();
+  clearMergedTopLabels();
   captureShareBaseline();
   showToast(t(synced ? "sharedSynced" : "sharedSaved"));
   return entry;
@@ -5721,8 +5798,10 @@ window.addEventListener("pagehide", () => { if (booted) saveLibrary(false); });
   shared = opened && opened.parsed;
   const hadStored = await loadStoredLibrary();
   if (shared){
-    /* open in memory only — IndexedDB waits for an explicit Save */
-    pendingShare = makeEntry(shared);
+    /* open in memory only — IndexedDB waits for an explicit Save.
+       If this UUID is already stored locally, merge at TOP level. */
+    const local = isUuid(shared.id) ? library.docs.find(d => d.id === shared.id) : null;
+    pendingShare = local ? mergeIncomingShareTops(local, shared) : makeEntry(shared);
     library.currentId = pendingShare.id;
     render(pendingShare);
     renderLibrary();

@@ -65,7 +65,8 @@ Rules the writer follows:
 - If a `## Links` / `## Materials` / `## Materialien` / `## Unterlagen` heading appears **before any TOP**, and every following non-empty line until the next `##` is a link line, those items become `doc.links`. Link lines may be `[label](href)`, a bare `https://…` / `www.…` URL, or those forms with a list marker. Other text in that section makes it a normal TOP instead.
 - If there is no TOP heading at all, the remaining body becomes one TOP titled `Minutes` / `Notizen`.
 - Title values equal to `Meeting Minutes` or `Besprechungsnotizen` are treated as unset and stored as an empty title.
-- TOP ids are **not** in the Markdown. Each parse assigns a fresh short `uid()`.
+- TOP ids are **not** in the Markdown. Each parse assigns a fresh short `uid()`. Matching added TOPs on open therefore uses TOP titles, not those short ids.
+- Minute identity for merge uses the UUID in the first-line comment. That id is already written by `serializeDocument()`. Older links that omit a valid UUID cannot be matched to a local minute and still open as a new unsaved share.
 
 ### TOP body Markdown
 
@@ -162,9 +163,10 @@ Boot order: shared link (hash, then same-tab session storage), then IndexedDB li
 
 1. If `location.hash.length > 3`, decode `location.hash.slice(1)` and `parseDocument` the Markdown.
 2. On success, the note is held in memory as `pendingShare`. The decoded Markdown is stored in `sessionStorage` for this tab so a reload before **Save** can restore it after the hash is gone. It is **not** written to IndexedDB until the user presses **Save**. The toast says the shared note is open and Save keeps it in this browser.
-3. If there is no hash, boot restores that `sessionStorage` Markdown when present and opens it the same way.
-4. On decode or parse failure (damaged, unknown kind, oversized, gzip unsupported), the error is swallowed, the address bar is cleaned, and boot continues with the local library or the starter note.
-5. **Save** or discard clears the session copy. **Save** on a pending share calls `upsertSharedNote`: same UUID updates the local copy; a new UUID is appended. If the shared note had no valid UUID, a new one is generated.
+3. If the shared UUID already exists in the local library, boot keeps the local title, date, participants, links, and existing TOPs, then appends incoming TOPs whose titles are not already on that local minute. Title matching trims space, ignores a leading `TOP 1:` style prefix, and treats empty titles and the localized untitled-TOP labels as the same. Each appended TOP is shown with a superscript `new` / `neu` on its title. That pending merge is still unsaved.
+4. If there is no hash, boot restores that `sessionStorage` Markdown when present and opens it the same way, including the same local-UUID merge when it applies.
+5. On decode or parse failure (damaged, unknown kind, oversized, gzip unsupported), the error is swallowed, the address bar is cleaned, and boot continues with the local library or the starter note.
+6. **Save** or discard clears the session copy. **Save** on a pending share calls `upsertSharedNote`: same UUID updates the local copy with the on-screen minute (local TOPs plus any merged additions, including edits made before Save); a new UUID is appended. If the shared note had no valid UUID, a new one is generated. After Save, the superscript labels are removed and the added TOPs remain.
 
 Share links contain the full minutes in the clear (after inflate). Treat the URL like the document.
 
@@ -172,7 +174,7 @@ Sharing itself copies the constructed URL to the clipboard. `finishShare()` does
 
 ## How to construct a fragment by hand
 
-1. Write Markdown in the canonical shape above. Include a UUID if the opener should be able to update an existing local note of the same id.
+1. Write Markdown in the canonical shape above. Include a UUID if the opener should be able to match and merge into an existing local note of the same id.
 2. UTF-8 encode the Markdown. Abort if that is more than 2,000,000 bytes.
 3. Prefer gzip (`zlib` / `CompressionStream("gzip")`) and prefix `z`. Use uncompressed UTF-8 and prefix `u` only when gzip is unavailable to the intended opener’s encoder; openers still need to support the chosen kind.
 4. base64url-encode the bytes and strip `=` padding.
@@ -224,5 +226,6 @@ Open either fragment on `index.html` in a current browser. The note should appea
 | Payload → URL | `buildShareUrl()` |
 | Copy link (address bar unchanged) | `finishShare()` |
 | Load shared note | `init()` boot path |
+| Merge added TOPs into a local minute | `mergeIncomingShareTops()` |
 | Keep unsaved share across reload | `sessionStorage` (`minitmine.pendingShare`) |
 | Persist after open | `savePendingShare()` → `upsertSharedNote()` |
