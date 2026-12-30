@@ -1,3 +1,8 @@
+0.8.0: Print full names and created time
+- The print / PDF view writes recognized @mentions in TOP bodies and participants as each person's full name. Unknown @tokens stay as they are. The editor still shows @initials pills.
+- Printed minutes include the note's created date and time from the stored created time, or the current time if none is stored. The meeting date stays in place.
+- Done offers Draft email. It opens a mailto draft whose To line lists only participants who have an email on the note people list, skips participants with no address, uses the note title as the subject, and puts the minutes in the body. German: "E-Mail-Entwurf".
+
 0.7.0: Semantic @-mentions for people
 - A note can keep a people list with initials, full name, and optional email. Typing `@` in a TOP body or the participants field opens a short picker; choosing someone inserts `@` plus their initials.
 - The picker can add a person. Clicking a mention shows the name, a mail link when the email is valid, and a copy-email action. Initials stay unique; renaming initials updates matching `@` mentions in the note.

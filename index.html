@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.7.0">
+<meta name="version" content="0.8.0">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-0YBOD0gD35l5W0mXyOt0Nbvm0THrIc7cSwfVJIvWp8g='; script-src-attr 'none'; style-src 'sha256-m/AnZFiX3joG0qTaqLv6TbDOo8ZFtLiLPuWdMoa8+f4='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-a+BVbfwqWg4xoDZWZ6WYSHm/GMvXGyGxQDMqUzqETcg='; script-src-attr 'none'; style-src 'sha256-nRVEK4C8/UfHb2OKLQQuasYOXLq81uRu6DkdoxefMtg='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -1106,7 +1106,7 @@
   @media (max-width:420px){
     #doneBtn{letter-spacing:.04em;padding:0 10px}
   }
-  #printLogoWrap, #printFooter, #printCollected{display:none}
+  #printLogoWrap, #printFooter, #printCollected, #printCreated{display:none}
   @page{
     size:A4;
     margin:0 16mm 18mm;
@@ -1121,7 +1121,10 @@
   }
   @media print{
     #library,#libVersion,#addTop,#bubble,#linkDialog,#mentionPop,#personCard,#toast,.dialog,#saveBtn,#doneWrap,.side-tools,.lib-menu-btn,.header-left,.actions,header{display:none !important}
-    .body .mention{background:#eee;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .body .mention, .top-title .mention, #docTitle .mention{
+      background:transparent;color:inherit;padding:0;border-radius:0;
+      font-weight:inherit;font-size:inherit;letter-spacing:inherit;white-space:normal;
+    }
     html, body{
       background:#fff;color:#111;
       font-family:var(--print-font, var(--sans));
@@ -1158,17 +1161,26 @@
       font-weight:650;white-space:normal;overflow:visible;
       text-overflow:clip;padding:0;margin:0 0 3mm;background:transparent;box-shadow:none;outline:none;
     }
-    .doc-meta-row{display:flex;align-items:baseline;gap:4mm}
+    .doc-meta-row{display:flex;align-items:baseline;gap:4mm;flex-wrap:wrap}
     #docMeta, #docPeople{
       color:#444;font-size:calc(var(--print-size, 12pt) * 0.92);
       white-space:normal;overflow:visible;text-overflow:clip;padding:0;margin:0;
       background:transparent;box-shadow:none;outline:none;max-width:none;position:static;width:auto;height:auto;clip-path:none;
     }
     #docPeople.is-empty, .doc-meta-row:has(#docPeople.is-empty) .meta-sep{display:none !important}
-    #docPeople{display:flex;flex-wrap:wrap;overflow:visible}
-    #docPeople .person{background:#eee;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #docPeople{display:flex;flex-wrap:wrap;overflow:visible;gap:0}
+    #docPeople .person{
+      background:transparent;color:#444;padding:0;border-radius:0;
+      font-weight:inherit;font-size:inherit;white-space:normal;
+    }
+    #docPeople .person::before{content:none}
+    #docPeople .person + .person::before{content:", ";margin:0;font-weight:inherit}
     #docPeople .person.is-overflow{display:inline-block !important}
     #docPeople .people-more{display:none !important}
+    #printCreated{
+      display:block;color:#444;font-size:calc(var(--print-size, 12pt) * 0.85);
+      margin:1.5mm 0 0;letter-spacing:.01em;
+    }
     .top-title, .body{
       font-family:inherit;background:transparent;box-shadow:none;outline:none;
     }
@@ -1260,10 +1272,11 @@
     <span id="saveState" data-i18n="saved">Saved locally</span>
     <button class="text-btn" id="saveBtn" title="Save this shared note in this browser" aria-label="Save" aria-hidden="true" tabindex="-1" data-i18n="saveLabel" data-i18n-title="saveTitle" data-i18n-aria="saveAria">Save</button>
     <div id="doneWrap" aria-hidden="true">
-      <button type="button" id="doneBtn" title="Finish — copy agenda, share link, or print (Ctrl+S / Cmd+S shares the link)" aria-label="Done" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i18n="doneLabel" data-i18n-title="doneTitle" data-i18n-aria="doneAria">Done</button>
+      <button type="button" id="doneBtn" title="Finish — copy agenda, share link, draft email, or print (Ctrl+S / Cmd+S shares the link)" aria-label="Done" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i18n="doneLabel" data-i18n-title="doneTitle" data-i18n-aria="doneAria">Done</button>
       <div id="doneMenu" role="menu" aria-label="Done" data-i18n-aria="doneMenuAria">
         <button type="button" role="menuitem" data-done="agenda" id="doneAgenda" title="Copy agenda" data-i18n-title="doneAgendaTitle" data-i18n-aria="doneAgendaTitle"><span class="done-label" data-i18n="doneAgenda">Agenda</span><span class="done-hint" data-i18n="doneAgendaHint">Copy the TOP titles as a list</span></button>
         <button type="button" role="menuitem" data-done="share" id="doneShare" title="Share link" data-i18n-title="doneShareTitle" data-i18n-aria="doneShareTitle"><span class="done-label" data-i18n="doneShare">Link</span><span class="done-hint" data-i18n="doneShareHint">Share the full minutes</span></button>
+        <button type="button" role="menuitem" data-done="mail" id="doneMail" title="Draft email" data-i18n-title="doneMailTitle" data-i18n-aria="doneMailTitle"><span class="done-label" data-i18n="doneMail">Draft email</span><span class="done-hint" data-i18n="doneMailHint">Open a draft of the minutes</span></button>
         <button type="button" role="menuitem" data-done="pdf" id="donePdf" title="Print" data-i18n-title="donePdfTitle" data-i18n-aria="donePdfTitle"><span class="done-label" data-i18n="donePdf">PDF</span><span class="done-hint" data-i18n="donePdfHint">Print or save as PDF</span></button>
       </div>
     </div>
@@ -1280,6 +1293,7 @@
       <span class="meta-sep" aria-hidden="true">·</span>
       <div id="docPeople" class="is-empty" tabindex="0" spellcheck="true" data-placeholder="Add participants" data-i18n-ph="docPeoplePh"></div>
     </div>
+    <div id="printCreated"></div>
   </section>
   <section id="printCollected" hidden></section>
   <div id="tops"></div>
@@ -1440,6 +1454,7 @@
    Sharing : whole document -> Markdown -> gzip ->
              base64url -> URL fragment  (#z.…)
    Print   : browser print dialog with a dedicated print stylesheet
+   Email   : mailto draft of the current minutes
    ============================================================ */
 
 const $  = (s, r=document) => r.querySelector(s);
@@ -1552,7 +1567,7 @@ const els = {
   headerDoc: $("#headerDoc"), headerTitle: $("#headerTitle"), headerPeople: $("#headerPeople"), headerSep: $("#headerSep"),
   addTop: $("#addTop"), saveBtn: $("#saveBtn"),
   doneWrap: $("#doneWrap"), doneBtn: $("#doneBtn"), doneMenu: $("#doneMenu"),
-  donePdf: $("#donePdf"), doneShare: $("#doneShare"), doneAgenda: $("#doneAgenda"),
+  donePdf: $("#donePdf"), doneShare: $("#doneShare"), doneAgenda: $("#doneAgenda"), doneMail: $("#doneMail"),
   theme: $("#themeBtn"), themeLib: $("#themeBtnLib"),
   logoFileInput: $("#logoFileInput"), logoFileName: $("#logoFileName"),
   logoProcessing: $("#logoProcessing"), logoClearBtn: $("#logoClearBtn"),
@@ -1562,7 +1577,7 @@ const els = {
   pdfOptionsCancel: $("#pdfOptionsCancel"), pdfOptionsExport: $("#pdfOptionsExport"),
   printLogoWrap: $("#printLogoWrap"), printLogo: $("#printLogo"),
   printFooter: $("#printFooter"), printFooterText: $("#printFooterText"),
-  printCollected: $("#printCollected"),
+  printCollected: $("#printCollected"), printCreated: $("#printCreated"),
   saveState: $("#saveState"), bubble: $("#bubble"), toast: $("#toast"),
   linkDialog: $("#linkDialog"), linkView: $("#linkView"),
   linkForm: $("#linkForm"), linkUrl: $("#linkUrl"), linkError: $("#linkError"),
@@ -1582,6 +1597,8 @@ const els = {
   libEdge: $("#libraryEdge"), libSearch: $("#libSearch"), docList: $("#docList"),
   libVersion: $("#libVersion"),
 };
+let printContentApplied = false;
+let printPlainSnapshot = null;
 
 /* ------------------------------------------------------------
    Localization — German or English, from the browser language
@@ -1596,7 +1613,7 @@ const STR = {
   saved: ["Saved locally","Lokal gespeichert"],
   unsavedShare: ["Not saved in this browser","Nicht in diesem Browser gespeichert"],
   doneLabel: ["Done","Fertig"],
-  doneTitle: ["Finish — copy agenda, share link, or print (Ctrl+S / Cmd+S shares the link)","Abschließen — Agenda kopieren, Link teilen oder drucken (Ctrl+S / Cmd+S teilt den Link)"],
+  doneTitle: ["Finish — copy agenda, share link, draft email, or print (Ctrl+S / Cmd+S shares the link)","Abschließen — Agenda kopieren, Link teilen, E-Mail entwerfen oder drucken (Ctrl+S / Cmd+S teilt den Link)"],
   doneAria: ["Done","Fertig"],
   doneMenuAria: ["Finish options","Abschluss-Optionen"],
   doneAgenda: ["Agenda","Agenda"],
@@ -1608,6 +1625,9 @@ const STR = {
   doneShare: ["Link","Link"],
   doneShareHint: ["Share the full minutes","Die ganze Notiz teilen"],
   doneShareTitle: ["Share link — full minutes in a link","Link teilen — vollständige Notiz als Link"],
+  doneMail: ["Draft email","E-Mail-Entwurf"],
+  doneMailHint: ["Open a draft of the minutes","Einen Entwurf der Notiz öffnen"],
+  doneMailTitle: ["Draft email — minutes to participants with an address","E-Mail-Entwurf — Notiz an Teilnehmende mit Adresse"],
   donePdf: ["PDF","PDF"],
   donePdfHint: ["Print or save as PDF","Drucken oder als PDF speichern"],
   donePdfTitle: ["Print — print or save as PDF","Drucken — drucken oder als PDF speichern"],
@@ -1637,6 +1657,7 @@ const STR = {
   pdfKeepNotesLocal: ["Keep note in local database.","Notiz in lokaler Datenbank behalten."],
   pdfOptionsCancel: ["Cancel","Abbrechen"],
   pdfOptionsExport: ["Print","Drucken"],
+  printCreated: ["Created {stamp}","Erstellt {stamp}"],
   shareDialogTitle: ["Before sharing","Vor dem Teilen"],
   shareDialogBody: ["Only this open note is shared — not other minutes in this browser.","Geteilt wird nur diese geöffnete Notiz — nicht andere Notizen in diesem Browser."],
   shareDialogAlert: ["Anyone with the link can read the full text — the link is equivalent to the document itself.","Wer den Link hat, kann den vollständigen Text lesen — der Link ist wie das Dokument selbst zu behandeln."],
@@ -2104,7 +2125,10 @@ function inlineMD(node){
       }
       else if (tag === "br") out += "\n";
       else if (tag === "input") return;
-      else if (tag === "span" && n.classList.contains("mention")) out += n.textContent || "";
+      else if (tag === "span" && n.classList.contains("mention")){
+        const initials = n.dataset.initials;
+        out += initials ? "@" + initials : (n.textContent || "");
+      }
       else out += inner;
     }
   });
@@ -2192,7 +2216,7 @@ function paintPeople(){
     if (person){
       badge.classList.add("is-known");
       badge.dataset.personId = person.id;
-      badge.textContent = person.initials;
+      badge.textContent = printContentApplied ? person.name : person.initials;
       badge.title = personTitle(person);
     } else {
       badge.textContent = name;
@@ -2330,8 +2354,20 @@ function splitMeta(raw){
   });
   return { date, people, extras };
 }
+function printableFieldText(el){
+  if (printContentApplied && printPlainSnapshot && el){
+    if (el === els.title) return String(printPlainSnapshot.title || "").replace(/\s+/g, " ").trim();
+    if (el === els.meta) return String(printPlainSnapshot.meta || "").replace(/\s+/g, " ").trim();
+    if (el.classList.contains("top-title")){
+      const top = el.closest(".top");
+      const hit = top && printPlainSnapshot.tops.find(item => item.id === top.dataset.id);
+      if (hit) return String(hit.title || "").replace(/\s+/g, " ").trim();
+    }
+  }
+  return cleanTitle(el);
+}
 function composeMeta(){
-  const date = cleanTitle(els.meta);
+  const date = printableFieldText(els.meta);
   const people = peopleValue();
   const parts = [];
   if (date) parts.push(date);
@@ -2681,10 +2717,10 @@ function serializeDocument(){
   if (entry && entry.id !== id) entry.id = id;
   if (library.currentId !== id) library.currentId = id;
   const updated = entry?.updatedAt || Date.now();
-  const title = cleanTitle(els.title) || t("untitledMeeting");
+  const title = printableFieldText(els.title) || t("untitledMeeting");
   const meta  = composeMeta();
   const tops  = $$(".top", els.tops).map(top => {
-    const topTitle = cleanTitle($(".top-title", top)) || t("untitledTop");
+    const topTitle = printableFieldText($(".top-title", top)) || t("untitledTop");
     const b = blocksMD($(".body", top));
     return `## ${topTitle}\n\n${b}`.trim();
   });
@@ -5471,14 +5507,14 @@ function setSaveVisible(on){
   els.saveBtn.tabIndex = on ? 0 : -1;
 }
 function doneMenuItems(){
-  /* agenda → collaborative link → finished PDF */
-  return [els.doneAgenda, els.doneShare, els.donePdf].filter(b => b && !b.disabled);
+  /* agenda → collaborative link → draft email → finished PDF */
+  return [els.doneAgenda, els.doneShare, els.doneMail, els.donePdf].filter(b => b && !b.disabled);
 }
 function setDoneDim(on){
   document.body.classList.toggle("done-dim", !!on);
 }
 function collectAgendaTitles(){
-  return $$(".top", els.tops).map(top => cleanTitle($(".top-title", top)) || t("untitledTop"));
+  return $$(".top", els.tops).map(top => printableFieldText($(".top-title", top)) || t("untitledTop"));
 }
 function collectAgendaBullets(){
   return collectAgendaTitles().map(title => `* ${title}`).join("\n");
@@ -5846,13 +5882,13 @@ function collectCurrentDoc(){
   refreshCitations();
   return {
     id: library.currentId,
-    title: cleanTitle(els.title), meta: composeMeta(),
+    title: printableFieldText(els.title), meta: composeMeta(),
     links: uniqueLinks(links),
     people: normalizePeople(peopleDir),
     tops: $$(".top", els.tops).map(top => {
       const entry = {
         id: top.dataset.id,
-        title: cleanTitle($(".top-title", top)),
+        title: printableFieldText($(".top-title", top)),
         bodyMD: blocksMD($(".body", top)),
       };
       if (top.dataset.mergedNew === "1") entry.fromMerge = true;
@@ -6199,6 +6235,7 @@ function setShareBusy(on){
   els.donePdf.disabled = !!on;
   els.doneShare.disabled = !!on;
   els.doneAgenda.disabled = !!on;
+  if (els.doneMail) els.doneMail.disabled = !!on;
 }
 function openShareDialog(shareUrl){
   lastShareUrl = shareUrl;
@@ -6279,6 +6316,54 @@ async function copyAgenda(){
     showToast(t("doneAgendaCopyError"));
   }
 }
+function participantEmailRecipients(){
+  const seen = new Set();
+  const out = [];
+  splitPeople(peopleValue()).forEach(token => {
+    const person = findPersonToken(token);
+    if (!person) return;
+    const email = String(person.email || "").replace(/\s+/g, "").replace(/[<>]/g, "").trim();
+    if (!email || !isValidEmail(email)) return;
+    const key = email.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(email);
+  });
+  return out;
+}
+function minutesEmailBody(){
+  const title = printableFieldText(els.title) || t("untitledMeeting");
+  const meta  = composeMeta();
+  const tops  = $$(".top", els.tops).map(top => {
+    const topTitle = printableFieldText($(".top-title", top)) || t("untitledTop");
+    const b = blocksMD($(".body", top));
+    return `## ${topTitle}\n\n${b}`.trim();
+  });
+  return `${title}\n\n${meta ? meta + "\n\n" : ""}${tops.join("\n\n")}\n`;
+}
+function buildMinutesMailto(){
+  const to = participantEmailRecipients().map(addr => encodeURIComponent(addr)).join(",");
+  const subject = printableFieldText(els.title) || t("untitledMeeting");
+  const body = minutesEmailBody();
+  return "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+function openMailtoDraft(url){
+  const a = document.createElement("a");
+  a.href = url;
+  a.rel = "noopener noreferrer";
+  a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function draftMinutesEmail(){
+  if (!els.doneWrap.classList.contains("visible")) return;
+  closeDoneMenu();
+  if (els.people && els.people.classList.contains("is-editing")) endPeopleEdit();
+  if (els.headerPeople && els.headerPeople.classList.contains("is-editing")) endHeaderPeopleEdit();
+  openMailtoDraft(buildMinutesMailto());
+  captureShareBaseline();
+}
 /* ------------------------------------------------------------
    Print — browser dialog, print stylesheet, optional logo/footer/font
    ------------------------------------------------------------ */
@@ -6325,7 +6410,7 @@ function pdfTitleSlug(raw){
 }
 function pdfFileName(){
   const stamp = isoDateStamp(parseMeetingDate(cleanTitle(els.meta)) || new Date());
-  const title = pdfTitleSlug(els.title.textContent) || pdfTitleSlug(t("minutesFallback")) || "minutes";
+  const title = pdfTitleSlug(printableFieldText(els.title)) || pdfTitleSlug(t("minutesFallback")) || "minutes";
   return `${stamp}_${title}.pdf`;
 }
 function collectMarkedPassages(selector, nestedSelector){
@@ -6381,6 +6466,94 @@ function fillPrintCollected(){
   addBlock(t("pdfOpenTodos"), collectOpenTodos());
   host.hidden = !host.childNodes.length;
 }
+function noteCreatedStamp(){
+  const entry = currentEntry();
+  const created = entry && Number(entry.createdAt);
+  const ts = created > 0 ? created : Date.now();
+  try {
+    return new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeStyle: "short" }).format(ts);
+  } catch(_){
+    try { return new Date(ts).toLocaleString(LOCALE); }
+    catch(_2){ return ""; }
+  }
+}
+let printTextRestores = [];
+function expandRecognizedMentionsInText(root){
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node){
+      if (!node.nodeValue || node.nodeValue.indexOf("@") < 0) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("code, a, .mention")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const re = /(^|[\s([{])@([\p{L}\p{N}_][\p{L}\p{N}_.-]{0,48})/gu;
+  nodes.forEach(node => {
+    const text = node.nodeValue || "";
+    const next = text.replace(re, (full, pre, token) => {
+      const person = matchPersonFromToken(token);
+      if (!person) return full;
+      const used = normalizeInitials(person.initials);
+      const rest = token.slice(used.length);
+      if (rest && !/^[.,;:!?)\]]+$/.test(rest) && initialsKey(token) !== initialsKey(used)) return full;
+      return pre + person.name + rest;
+    });
+    if (next === text) return;
+    printTextRestores.push({ node, text });
+    node.nodeValue = next;
+  });
+}
+function expandPrintMentions(){
+  $$(".mention").forEach(el => {
+    const person = findPersonByInitials(el.dataset.initials);
+    if (!person || !person.name) return;
+    el.textContent = person.name;
+    el.classList.add("is-print-name");
+  });
+  expandRecognizedMentionsInText(els.title);
+  expandRecognizedMentionsInText(els.meta);
+  $$(".top-title, .body", els.tops).forEach(expandRecognizedMentionsInText);
+}
+function restorePrintMentions(){
+  $$(".mention").forEach(el => {
+    const initials = normalizeInitials(el.dataset.initials);
+    if (initials) el.textContent = "@" + initials;
+    el.classList.remove("is-print-name");
+  });
+  printTextRestores.forEach(item => {
+    if (item.node && item.node.parentNode) item.node.nodeValue = item.text;
+  });
+  printTextRestores = [];
+}
+function applyPrintContent(){
+  if (printContentApplied) return;
+  printPlainSnapshot = {
+    title: els.title.textContent,
+    meta: els.meta.textContent,
+    tops: $$(".top", els.tops).map(top => ({
+      id: top.dataset.id,
+      title: ($(".top-title", top) && $(".top-title", top).textContent) || "",
+    })),
+  };
+  printContentApplied = true;
+  document.body.classList.add("print-view");
+  expandPrintMentions();
+  paintPeople();
+  if (els.printCreated) els.printCreated.textContent = t("printCreated", { stamp: noteCreatedStamp() });
+}
+function restorePrintContent(){
+  if (!printContentApplied) return;
+  printContentApplied = false;
+  printPlainSnapshot = null;
+  document.body.classList.remove("print-view");
+  restorePrintMentions();
+  paintPeople();
+  if (els.printCreated) els.printCreated.textContent = "";
+}
 function preparePrintChrome(){
   const font = printFontStack(appSettings.pdfFont);
   const size = `${normalizePdfFontSize(appSettings.pdfFontSize)}pt`;
@@ -6400,6 +6573,7 @@ function preparePrintChrome(){
   const footer = String(appSettings.pdfFooter || "").trim();
   els.printFooter.hidden = false;
   els.printFooterText.textContent = footer;
+  applyPrintContent();
   fillPrintCollected();
 }
 function clearPrintChrome(){
@@ -6413,6 +6587,7 @@ function clearPrintChrome(){
   els.printFooterText.textContent = "";
   els.printCollected.replaceChildren();
   els.printCollected.hidden = true;
+  restorePrintContent();
 }
 let printRestoreTitle = "";
 let printClearNoteId = null;
@@ -6473,6 +6648,7 @@ async function printMinutes(keepNotesLocally = true){
   endPeopleEdit();
   printClearNoteId = null;
   try {
+    applyPrintContent();
     preparePrintChrome();
     await waitForPrintLogo();
   } catch(_){
@@ -6494,6 +6670,8 @@ async function printMinutes(keepNotesLocally = true){
   }
   captureShareBaseline();
 }
+window.addEventListener("beforeprint", applyPrintContent);
+window.addEventListener("afterprint", restorePrintContent);
 els.doneBtn.addEventListener("click", e => {
   e.stopPropagation();
   toggleDoneMenu();
@@ -6509,6 +6687,10 @@ els.doneShare.addEventListener("click", e => {
 els.doneAgenda.addEventListener("click", e => {
   e.stopPropagation();
   copyAgenda();
+});
+els.doneMail.addEventListener("click", e => {
+  e.stopPropagation();
+  draftMinutesEmail();
 });
 els.doneWrap.addEventListener("keydown", e => {
   if (!els.doneWrap.classList.contains("visible")) return;
