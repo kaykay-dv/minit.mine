@@ -9,7 +9,7 @@
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-O1KNUg/fn2i3q1lDiUrXLz9lT9cKtpZBjbeGyiQT+p8=' 'sha256-cjRHb9b6AR7TiZQnne2+eM4PXtc/Y+r8K+f49vi4t8s='; script-src-attr 'none'; style-src 'sha256-yTba9QPgRcOIuV6DEuJngynQ7a2QCNycUrJRPvFxeRI='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X4LvDy771rkifW1PO4LqGKPif5LqerqIo9HID7MZRHo=' 'sha256-cjRHb9b6AR7TiZQnne2+eM4PXtc/Y+r8K+f49vi4t8s='; script-src-attr 'none'; style-src 'sha256-yTba9QPgRcOIuV6DEuJngynQ7a2QCNycUrJRPvFxeRI='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -18,8 +18,7 @@
       catch (_) { document.documentElement.replaceChildren(); }
     }
     document.documentElement.dataset.theme =
-      localStorage.getItem("zenminits.theme") ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      localStorage.getItem("zenminits.theme") || "light";
   } catch (_) { document.documentElement.dataset.theme = "light"; }
 </script>
 <style>
