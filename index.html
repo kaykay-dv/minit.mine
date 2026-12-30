@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.8.0">
+<meta name="version" content="0.8.1">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-a+BVbfwqWg4xoDZWZ6WYSHm/GMvXGyGxQDMqUzqETcg='; script-src-attr 'none'; style-src 'sha256-nRVEK4C8/UfHb2OKLQQuasYOXLq81uRu6DkdoxefMtg='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-BRMHBvywwKuybhKjH+fht2M/44mOCZVy0jLeXvXovLA='; script-src-attr 'none'; style-src 'sha256-nRVEK4C8/UfHb2OKLQQuasYOXLq81uRu6DkdoxefMtg='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -2655,6 +2655,20 @@ function replaceInitialsInText(text, oldInit, newInit){
   const re = new RegExp("(^|[^\\p{L}\\p{N}_])@" + oldKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}_.-])", "gu");
   return String(text || "").replace(re, "$1@" + next);
 }
+function replacePeopleInitials(raw, oldInit, newInit){
+  const oldKey = initialsKey(oldInit);
+  const next = normalizeInitials(newInit);
+  if (!oldKey || !next || oldKey === initialsKey(next)) return String(raw || "");
+  return String(raw || "").split(/([,;]+)/).map(part => {
+    if (/^[,;]+$/.test(part)) return part;
+    const trimmed = part.trim();
+    if (!trimmed) return part;
+    const at = trimmed.startsWith("@");
+    const token = at ? trimmed.slice(1) : trimmed;
+    if (initialsKey(token) !== oldKey) return part;
+    return part.replace(trimmed, (at ? "@" : "") + next);
+  }).join("");
+}
 function rewriteMentionsInBodies(oldInit, newInit){
   let changed = false;
   $$(".body", els.tops).forEach(body => {
@@ -2668,7 +2682,7 @@ function rewriteMentionsInBodies(oldInit, newInit){
     changed = true;
   });
   const people = peopleValue();
-  const nextPeople = replaceInitialsInText(people, oldInit, newInit);
+  const nextPeople = replacePeopleInitials(people, oldInit, newInit);
   if (nextPeople !== people){
     setPeopleValue(nextPeople);
     paintPeople();
@@ -3783,8 +3797,14 @@ document.addEventListener("pointerdown", e => {
   commitHeaderPeopleEdit();
 }, true);
 els.people.addEventListener("mousedown", e => {
-  if (!e.target.closest(".people-more")) return;
-  e.preventDefault();
+  if (e.target.closest(".people-more")){
+    e.preventDefault();
+    return;
+  }
+  /* keep a recognized badge from focusing the field and starting people-list edit */
+  if (!els.people.classList.contains("is-editing") && e.target.closest(".person.is-known")){
+    e.preventDefault();
+  }
 });
 els.people.addEventListener("click", e => {
   const more = e.target.closest(".people-more");

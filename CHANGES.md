@@ -1,3 +1,7 @@
+0.8.1: Edit people from participant badges
+- Clicking a recognized participant badge opens the same person card as a mention in a TOP body. From that card the owner can change the name, initials, and email. Unknown participant tokens still edit the participants field.
+- Renaming initials from that card keeps matching @mentions in the note, including the participants list, in sync.
+
 0.8.0: Print full names and created time
 - The print / PDF view writes recognized @mentions in TOP bodies and participants as each person's full name. Unknown @tokens stay as they are. The editor still shows @initials pills.
 - Printed minutes include the note's created date and time from the stored created time, or the current time if none is stored. The meeting date stays in place.
