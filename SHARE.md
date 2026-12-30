@@ -18,7 +18,7 @@ https://example.test/index.html?s=<cache-stamp>#<kind><base64url>
 | Query `s` | Optional cache buster. The app sets `s` to `Date.now().toString(36)` so browsers and messengers do not reuse a cached copy of an earlier share of the same note. Opening a share **does not read** `s`. Manual links may omit it. |
 | Fragment | The entire encoded note. It starts with the encoding kind `z` or `u`, then base64url. There is **no** extra separator: the fragment is `#z…` or `#u…`, not `#z.…`. |
 
-The app builds this with `history.replaceState` after encoding. It copies the same string to the clipboard.
+The app copies this string to the clipboard. It does **not** write the share URL into the address bar of the sharing tab.
 
 ## What the fragment carries
 
@@ -156,14 +156,19 @@ On boot, a hash with `location.hash.length <= 3` is ignored (too short to be a r
 
 The fragment is read **once**, during `init()`. There is no `hashchange` listener. Changing the hash in an already-open tab does not load a new share until reload.
 
-Boot order: shared link, then IndexedDB library, then first-run starter note.
+After that read, boot strips the fragment: `history.replaceState` to `location.pathname`, which also drops `?s=`. A damaged payload is stripped the same way so it does not stay in the address bar.
+
+Boot order: shared link (hash, then same-tab session storage), then IndexedDB library, then first-run starter note.
 
 1. If `location.hash.length > 3`, decode `location.hash.slice(1)` and `parseDocument` the Markdown.
-2. On success, the note is held in memory as `pendingShare`. It is **not** written to IndexedDB until the user presses **Save**. The toast says the shared note is open and Save keeps it in this browser.
-3. On decode or parse failure (damaged, unknown kind, oversized, gzip unsupported), the error is swallowed and boot continues with the local library or the starter note.
-4. **Save** on a pending share calls `upsertSharedNote`: same UUID updates the local copy; a new UUID is appended. If the shared note had no valid UUID, a new one is generated.
+2. On success, the note is held in memory as `pendingShare`. The decoded Markdown is stored in `sessionStorage` for this tab so a reload before **Save** can restore it after the hash is gone. It is **not** written to IndexedDB until the user presses **Save**. The toast says the shared note is open and Save keeps it in this browser.
+3. If there is no hash, boot restores that `sessionStorage` Markdown when present and opens it the same way.
+4. On decode or parse failure (damaged, unknown kind, oversized, gzip unsupported), the error is swallowed, the address bar is cleaned, and boot continues with the local library or the starter note.
+5. **Save** or discard clears the session copy. **Save** on a pending share calls `upsertSharedNote`: same UUID updates the local copy; a new UUID is appended. If the shared note had no valid UUID, a new one is generated.
 
 Share links contain the full minutes in the clear (after inflate). Treat the URL like the document.
+
+Sharing itself copies the constructed URL to the clipboard. `finishShare()` does not call `history.replaceState` with the `?s=…#z…` link.
 
 ## How to construct a fragment by hand
 
@@ -217,6 +222,7 @@ Open either fragment on `index.html` in a current browser. The note should appea
 | Markdown → fragment payload | `encodeShare()` |
 | Fragment payload → Markdown | `decodeShare()` |
 | Payload → URL | `buildShareUrl()` |
-| Copy / address bar | `finishShare()`, `commitShareUrl()` |
+| Copy link (address bar unchanged) | `finishShare()` |
 | Load shared note | `init()` boot path |
+| Keep unsaved share across reload | `sessionStorage` (`minitmine.pendingShare`) |
 | Persist after open | `savePendingShare()` → `upsertSharedNote()` |

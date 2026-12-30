@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.2.2">
+<meta name="version" content="0.3.0">
 <title>minit mine</title>
+<meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-eLXrBgIne+zmKid3WSN2sXi3TDthnrwE2VnJ+egFskw='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-dNHQT8uMYRxINri23Umqo68Vd1ESz6k1XG1gxw7rdpI='; script-src-attr 'none'; style-src 'sha256-uUo3IxDRBL7R1yFgerwwYUktzZCoQEiUX/pam9FNzRs='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -1239,7 +1240,7 @@
         <span id="shareSkipText" data-i18n="shareSkipWarn">Don’t show this warning again</span>
       </label>
     </div>
-    <details class="share-link-details" id="shareLinkDetails" open>
+    <details class="share-link-details" id="shareLinkDetails">
       <summary id="shareDialogLinkToggle" data-i18n="shareDialogLinkToggle">This is the link</summary>
       <div class="share-link-box">
         <code id="shareDialogLink"></code>
@@ -4890,6 +4891,19 @@ function collectCurrentDoc(){
   };
 }
 let pendingShare = null; /* shared link open in memory — not stored until Save */
+const PENDING_SHARE_SS_KEY = "minitmine.pendingShare";
+function stripShareLocation(){
+  try { history.replaceState(null, "", location.pathname); } catch(_){}
+}
+function rememberPendingShareMarkdown(md){
+  try { sessionStorage.setItem(PENDING_SHARE_SS_KEY, md); } catch(_){}
+}
+function readPendingShareMarkdown(){
+  try { return sessionStorage.getItem(PENDING_SHARE_SS_KEY) || null; } catch(_){ return null; }
+}
+function clearPendingShareSession(){
+  try { sessionStorage.removeItem(PENDING_SHARE_SS_KEY); } catch(_){}
+}
 function syncCurrent(touch){
   if (!library.currentId) return;
   const data = collectCurrentDoc();
@@ -4940,6 +4954,7 @@ function currentEntry(){
 function discardPendingShare(){
   pendingShare = null;
   setSaveVisible(false);
+  clearPendingShareSession();
 }
 function savePendingShare(){
   if (!pendingShare) return;
@@ -4947,6 +4962,7 @@ function savePendingShare(){
   const snapshot = pendingShare;
   pendingShare = null; /* allow persistLibrary after upsert */
   setSaveVisible(false);
+  clearPendingShareSession();
   const { entry, synced } = upsertSharedNote(snapshot);
   persistLibrary();
   renderLibrary();
@@ -5214,7 +5230,6 @@ function openShareDialog(shareUrl){
   els.shareDialogBody.textContent = t("shareDialogBody");
   els.shareDialogAlert.textContent = t("shareDialogAlert");
   els.shareDialogLink.textContent = shareUrl;
-  els.shareLinkDetails.open = true;
   els.shareSkipWarn.checked = false;
   els.shareDialog.hidden = false;
   requestAnimationFrame(() => els.shareDialog.classList.add("show"));
@@ -5239,9 +5254,6 @@ function buildShareUrl(payload){
   url.hash = payload;
   return url.toString();
 }
-function commitShareUrl(shareUrl){
-  history.replaceState(null, "", shareUrl);
-}
 async function createShareLink(){
   if (shareInFlight) return null;
   setShareBusy(true);
@@ -5259,7 +5271,6 @@ async function createShareLink(){
 }
 async function finishShare(shareUrl){
   lastShareUrl = shareUrl;
-  commitShareUrl(shareUrl);
   try { await navigator.clipboard.writeText(shareUrl); } catch(_){}
   preShareLocation = "";
   captureShareBaseline();
@@ -5554,16 +5565,31 @@ window.addEventListener("pagehide", () => { if (booted) saveLibrary(false); });
 
 (async function init(){
   let shared = null;
+  const hadShareHash = location.hash.length > 3;
   const sharedReady = (async () => {
-    if (location.hash.length <= 3) return null;
-    try {
-      if (location.hash.length > SHARE_HASH_MAX + 1) throw new Error("share payload too large");
-      return parseDocument(await decodeShare(location.hash.slice(1)));
+    if (hadShareHash){
+      try {
+        if (location.hash.length > SHARE_HASH_MAX + 1) throw new Error("share payload too large");
+        const md = await decodeShare(location.hash.slice(1));
+        return { parsed: parseDocument(md), md };
+      }
+      catch(_){
+        stripShareLocation();
+        return null; /* damaged / oversized link: fall through to local copy */
+      }
     }
-    catch(_){ return null; /* damaged / oversized link: fall through to local copy */ }
+    const stored = readPendingShareMarkdown();
+    if (!stored) return null;
+    try {
+      return { parsed: parseDocument(stored), md: stored };
+    } catch(_){
+      clearPendingShareSession();
+      return null;
+    }
   })();
   await settingsReady;
-  shared = await sharedReady;
+  const opened = await sharedReady;
+  shared = opened && opened.parsed;
   const hadStored = await loadStoredLibrary();
   if (shared){
     /* open in memory only — IndexedDB waits for an explicit Save */
@@ -5573,6 +5599,10 @@ window.addEventListener("pagehide", () => { if (booted) saveLibrary(false); });
     renderLibrary();
     setSaveVisible(true);
     showToast(t("sharedOpened"));
+    if (hadShareHash){
+      rememberPendingShareMarkdown(opened.md);
+      stripShareLocation();
+    }
   } else if (hadStored){
     const entry = currentEntry() ||
       [...library.docs].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
