@@ -6,6 +6,56 @@ Minutes are a title, date, participants, and agenda items (TOPs). Select text to
 
 Open `index.html` in a current browser, or serve this folder with any static file server. See `README.md` for usage.
 
+## Minimalistic UI Principles & Mandatory Pre-Change Gate
+
+All UI, UX, and feature changes must preserve clarity, restraint, and ease of use. Every addition should justify its visual and cognitive cost.
+
+### Core Principles
+
+1. **Content Over Chrome**
+   - Give primary content the most visual weight and screen space.
+   - Keep navigation, toolbars, and persistent controls quiet, minimal, and strictly limited to essential actions.
+   - Avoid duplicating information or controls that are already provided by the operating system, browser, or surrounding context.
+
+2. **Purposeful Restraint & Progressive Disclosure**
+   - Every visible element must serve a clear, frequent user need; remove decorative or low-value UI.
+   - Hide secondary, advanced, or infrequent options until explicitly requested (e.g., on hover, focus, or inside a menu).
+   - Favor simple, direct interactions over complex multi-step workflows or unnecessary configuration.
+
+3. **Clear Visual Hierarchy & Whitespace**
+   - Use typography, spacing, and alignment—rather than borders, boxes, or heavy backgrounds—to establish structure.
+   - Maintain generous whitespace to prevent cognitive overload and keep scanning effortless.
+   - Keep layouts cohesive and aligned along clear visual axes; avoid fragmented or competing panels.
+
+4. **Predictable & Honest Interactions**
+   - Labels, icons, and visual cues must accurately reflect their actual behavior and resulting state.
+   - Communicate limitations, errors, and empty states calmly and inline, explaining *why* something happened and what the user can do next.
+   - Avoid intrusive interruptions (such as unnecessary modals, flashing elements, or aggressive alerts) when a subtle indicator suffices.
+
+5. **Accessible & Legible Simplicity**
+   - Minimalism must not come at the expense of readability or usability.
+   - Ensure sufficient color contrast, clear hit targets, and scannable text for all interactive elements, labels, and placeholders.
+   - Support natural, consistent patterns and keyboard/pointer ergonomics without adding visual clutter.
+
+6. **Architectural Proportionality**
+   - UI features should match the underlying simplicity and constraints of the product.
+   - Resist adding heavy, complex components or dependencies when a lighter, native, or more focused alternative solves the core problem.
+
+---
+
+### Pre-Change Review Gate (STOP Rule)
+
+Before applying **any** UI, layout, interaction, or feature change, you must evaluate the proposed change against the principles above.
+
+- **If the change complies with all principles:** Proceed normally.
+- **If the change violates, stretches, or risks compromising ANY principle above:**
+  1. **STOP immediately.** Do not write or modify code yet.
+  2. **State which principle(s) would be violated** and briefly explain why.
+  3. **Offer a simpler, principle-aligned alternative** (if one exists).
+  4. **Explicitly ask the user for permission to proceed** with the original request or the suggested alternative before making edits.
+
+&nbsp;
+
 ## Versioning
 
 The version should be changed following the rules of semantic versioning (https://semver.org/). The current version starts at `0.1.0`.
