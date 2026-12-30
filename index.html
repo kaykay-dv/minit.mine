@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.8.1">
+<meta name="version" content="0.8.2">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-BRMHBvywwKuybhKjH+fht2M/44mOCZVy0jLeXvXovLA='; script-src-attr 'none'; style-src 'sha256-nRVEK4C8/UfHb2OKLQQuasYOXLq81uRu6DkdoxefMtg='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-lQUHrV0b0yG/2nKFtkx5eMpCwjc+LZWuoW75qqiewao='; script-src-attr 'none'; style-src 'sha256-nRVEK4C8/UfHb2OKLQQuasYOXLq81uRu6DkdoxefMtg='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -2202,7 +2202,42 @@ function setPeopleValue(value){
   els.people.dataset.value = String(value || "").replace(/\s+/g, " ").trim();
 }
 function splitPeople(raw){
-  return String(raw || "").split(/[,;]+/).map(s => s.replace(/^@/, "").trim()).filter(Boolean);
+  const text = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!text) return [];
+  const tokens = [];
+  const pushToken = value => {
+    const token = String(value || "").replace(/^@/, "").trim();
+    if (token) tokens.push(token);
+  };
+  text.split(/[,;]+/).forEach(part => {
+    const chunk = part.trim();
+    if (!chunk) return;
+    if (chunk.indexOf("@") < 0){
+      const words = chunk.split(" ").filter(Boolean);
+      if (words.length > 1 && !findPersonToken(chunk) && words.every(word => findPersonToken(word))){
+        words.forEach(pushToken);
+        return;
+      }
+      pushToken(chunk);
+      return;
+    }
+    const re = /@([\p{L}\p{N}_][\p{L}\p{N}_.-]{0,48})/gu;
+    let last = 0;
+    let match;
+    let found = false;
+    while ((match = re.exec(chunk))){
+      found = true;
+      pushToken(chunk.slice(last, match.index));
+      pushToken(match[1]);
+      last = match.index + match[0].length;
+    }
+    if (!found) pushToken(chunk);
+    else pushToken(chunk.slice(last));
+  });
+  return tokens;
+}
+function canonicalPeople(raw){
+  return splitPeople(raw).join(", ");
 }
 function paintPeople(){
   if (!els.people || els.people.classList.contains("is-editing")) return;
@@ -2264,7 +2299,7 @@ function beginPeopleEdit(){
 }
 function endPeopleEdit(){
   if (!els.people || !els.people.classList.contains("is-editing")) return;
-  setPeopleValue(els.people.textContent);
+  setPeopleValue(canonicalPeople(els.people.textContent));
   els.people.classList.remove("is-editing");
   els.people.contentEditable = "false";
   refreshPeopleNudge();
@@ -2281,7 +2316,7 @@ function beginHeaderPeopleEdit(){
 }
 function endHeaderPeopleEdit(){
   if (!els.headerPeople || !els.headerPeople.classList.contains("is-editing")) return;
-  setPeopleValue(els.headerPeople.textContent);
+  setPeopleValue(canonicalPeople(els.headerPeople.textContent));
   els.headerPeople.classList.remove("is-editing");
   refreshPeopleNudge();
   paintPeople();
@@ -2659,15 +2694,15 @@ function replacePeopleInitials(raw, oldInit, newInit){
   const oldKey = initialsKey(oldInit);
   const next = normalizeInitials(newInit);
   if (!oldKey || !next || oldKey === initialsKey(next)) return String(raw || "");
-  return String(raw || "").split(/([,;]+)/).map(part => {
-    if (/^[,;]+$/.test(part)) return part;
-    const trimmed = part.trim();
-    if (!trimmed) return part;
-    const at = trimmed.startsWith("@");
-    const token = at ? trimmed.slice(1) : trimmed;
-    if (initialsKey(token) !== oldKey) return part;
-    return part.replace(trimmed, (at ? "@" : "") + next);
-  }).join("");
+  const tokens = splitPeople(raw);
+  if (!tokens.length) return String(raw || "");
+  let changed = false;
+  const rewritten = tokens.map(token => {
+    if (initialsKey(token) !== oldKey) return token;
+    changed = true;
+    return next;
+  });
+  return changed ? rewritten.join(", ") : String(raw || "");
 }
 function rewriteMentionsInBodies(oldInit, newInit){
   let changed = false;

@@ -1,3 +1,6 @@
+0.8.2: Separate participant badges
+- Participants added with the @ picker, without commas, now appear as one badge per person. Clicking a recognized badge opens the person card. Unknown tokens still edit the participants field.
+
 0.8.1: Edit people from participant badges
 - Clicking a recognized participant badge opens the same person card as a mention in a TOP body. From that card the owner can change the name, initials, and email. Unknown participant tokens still edit the participants field.
 - Renaming initials from that card keeps matching @mentions in the note, including the participants list, in sync.
