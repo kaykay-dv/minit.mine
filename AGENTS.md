@@ -1,0 +1,28 @@
+# minit mine
+
+minit mine is a single-file WYSIWYG Markdown editor for fast meeting minutes. The whole app lives in `index.html` (no build step). Notes stay in the browser (IndexedDB). A document can be shared as a link, and print / PDF is built in.
+
+Minutes are a title, date, participants, and agenda items (TOPs). Select text to tag it Important, Decision, Todo, or Link. The UI is English or German from the browser language. Themes: light, dark, and sunset.
+
+Open `index.html` in a current browser, or serve this folder with any static file server. See `README.md` for usage.
+
+## Versioning
+
+This project uses [Semantic Versioning 2.0.0](https://semver.org/). The current version starts at `0.1.0`.
+
+The version is the HTML meta tag in `index.html`:
+
+```html
+<meta name="version" content="0.1.0">
+```
+
+Keep that tag as the single source of the version number. Record each version in `CHANGES.md`.
+
+`0.y.z` is initial development: anything may change. After `1.0.0`, increment MAJOR for incompatible changes, MINOR for backward-compatible features, and PATCH for backward-compatible fixes. Do not modify a released version in place.
+
+## Project rules
+
+- Keep the app a single file: HTML, CSS, and JavaScript stay in `index.html`.
+- Notes stay in the browser. Do not add a server, account, or remote store for minutes.
+- After any edit to inline `<script>` or `<style>` content, recompute the SHA-256 hashes in the Content-Security-Policy meta tag.
+- Whenever `index.html` is modified, summarize the changes under the current version in `CHANGES.md`.
