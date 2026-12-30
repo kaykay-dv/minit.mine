@@ -1,3 +1,7 @@
+0.2.2: App identifier minitmine
+- Storage keys, the IndexedDB name, and the share Markdown comment now write `minitmine` instead of the older `zenminits` name.
+- Existing notes, settings, theme, and share links that still use `zenminits` or `zenminutes` continue to open and are migrated on load. The share parser also accepts `zenedit`.
+
 0.2.1: Version label links to the repository
 - The muted version label in the minutes library is centered and links to the Git repository in a new tab.
 - The label still reads the version from the HTML meta tag, stays visible when the library is open including the small-screen drawer, and stays hidden when printing.
