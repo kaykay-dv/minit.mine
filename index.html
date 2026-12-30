@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="0.4.0">
+<meta name="version" content="0.5.0">
 <title>minit mine</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" id="metaDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta property="og:title" id="ogTitle" content="minit mine — fast meeting minutes">
 <meta property="og:description" id="ogDesc" content="minit mine — a WYSIWYG Markdown editor for rapidly fast meeting minutes. Stored locally, shareable by link.">
 <meta name="theme-color" id="themeColor" content="#FAF9F5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-1efIvs7JYI2k/yz3rdqvHe/9/f0j/XYezkrVAp9Fdnc='; script-src-attr 'none'; style-src 'sha256-jtx+T4EFFswHYb/m1Dl/doE9N+2YgovAlHwvLu8BvAQ='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9WXgNRi7VNZCF5u+/3n8VlB87M383KIdgRdlh+ahZCM=' 'sha256-dyciTX4OXxfbRi8UBJABfB2m+vAIoSfN0fAvw/i0gHw='; script-src-attr 'none'; style-src 'sha256-yJsM/JbEVzQ6nfKpiRxGiYD0mPOFUMcXs4UhE73mkdo='; font-src 'none'; img-src data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'">
 <script>
   /* set the theme before first paint — no flash */
   try {
@@ -149,6 +149,7 @@
     position:relative;
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     cursor:text;outline:none;border-radius:5px;padding:1px 4px;
+    transition:color .3s ease, background .2s ease;
   }
   #headerTitle{
     flex:0 1 auto;font-family:var(--serif);font-size:15px;font-weight:500;line-height:1.25;
@@ -393,7 +394,7 @@
     outline:none;cursor:text;
     white-space:normal;overflow:visible;
     border-radius:6px;padding:2px 4px;margin:0 -4px 6px;
-    transition:background .2s ease,outline-color .2s ease;
+    transition:background .2s ease,color .3s ease,outline-color .2s ease;
   }
   #docTitle:empty::before{content:attr(data-placeholder);color:var(--faint);pointer-events:none}
   .doc-meta-row{
@@ -486,6 +487,36 @@
     color:var(--muted);
     background:color-mix(in srgb, var(--badge) 55%, transparent);
   }
+  /* field focus : the field being edited stays lit; every other editable field recedes */
+  body.field-editing #docTitle:not(.is-active-field),
+  body.field-editing #headerTitle:not(.is-active-field),
+  body.field-editing .top-title:not(.is-active-field){
+    color:var(--muted);
+  }
+  body.field-editing #docMeta:not(.is-active-field),
+  body.field-editing #docPeople:not(.is-active-field),
+  body.field-editing #headerPeople:not(.is-active-field){
+    color:var(--faint);
+  }
+  body.field-editing #docPeople:not(.is-active-field) .person,
+  body.field-editing #docPeople:not(.is-active-field) .people-more{
+    color:var(--muted);
+    background:color-mix(in srgb, var(--badge) 55%, transparent);
+  }
+  body.field-editing .body:not(.is-active-field){
+    color:var(--muted);
+  }
+  body.field-editing .body:not(.is-active-field) h3,
+  body.field-editing .body:not(.is-active-field) h4,
+  body.field-editing .body:not(.is-active-field) strong,
+  body.field-editing .body:not(.is-active-field) code,
+  body.field-editing .body:not(.is-active-field) a.cite{
+    color:var(--muted);
+  }
+  body.field-editing .body:not(.is-active-field) mark.decision::before,
+  body.field-editing .body:not(.is-active-field) mark.important::before{
+    color:var(--muted);
+  }
   .top.active::before{
     content:"";position:absolute;left:-14px;top:34px;bottom:34px;width:2px;
     border-radius:2px;background:var(--accent);
@@ -550,7 +581,7 @@
     position:relative;margin-top:8px;font-size:15.5px;line-height:1.75;color:var(--ink-soft);
     outline:none;word-break:break-word;min-height:1.75em;
     padding:2px 4px;margin-left:-4px;margin-right:-4px;border-radius:6px;cursor:text;
-    transition:background .2s ease, outline-color .2s ease;
+    transition:background .2s ease, color .3s ease, outline-color .2s ease;
   }
   .body:empty::before{content:attr(data-placeholder);color:var(--faint);pointer-events:none}
   .body p{margin:0 0 .55em}
@@ -910,9 +941,6 @@
     content:"";display:block;width:4px;height:8px;margin:1.5px 0 0 4.5px;
     border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(42deg);
   }
-  #pdfOptionsDialog .pdf-keep-local-hint{
-    font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0 26px;
-  }
   #pdfOptionsDialog .align-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   #pdfOptionsDialog .align-group label{
     display:flex;align-items:center;justify-content:center;
@@ -1036,6 +1064,20 @@
     body.focusing .top:not(.active) .body{color:inherit}
     body.focusing #docPeople .person,
     body.focusing #docPeople .people-more{color:#111;background:#eee}
+    body.field-editing #docTitle:not(.is-active-field),
+    body.field-editing #headerTitle:not(.is-active-field),
+    body.field-editing .top-title:not(.is-active-field),
+    body.field-editing .body:not(.is-active-field),
+    body.field-editing .body:not(.is-active-field) h3,
+    body.field-editing .body:not(.is-active-field) h4,
+    body.field-editing .body:not(.is-active-field) strong,
+    body.field-editing .body:not(.is-active-field) code,
+    body.field-editing .body:not(.is-active-field) a.cite{color:inherit}
+    body.field-editing #docMeta:not(.is-active-field),
+    body.field-editing #docPeople:not(.is-active-field),
+    body.field-editing #headerPeople:not(.is-active-field){color:#444}
+    body.field-editing #docPeople:not(.is-active-field) .person,
+    body.field-editing #docPeople:not(.is-active-field) .people-more{color:#111;background:#eee}
     main{padding:0 0 8mm;max-width:none}
     #docTitle{
       color:#111;font-family:inherit;font-size:calc(var(--print-size, 12pt) * 1.85);
@@ -1245,9 +1287,8 @@
     </div>
     <label class="pdf-keep-local">
       <input type="checkbox" id="pdfKeepNotesLocal">
-      <span id="pdfKeepNotesLocalLabel" data-i18n="pdfKeepNotesLocal">Keep notes locally</span>
+      <span id="pdfKeepNotesLocalLabel" data-i18n="pdfKeepNotesLocal">Keep note in local database.</span>
     </label>
-    <p class="pdf-keep-local-hint" id="pdfKeepNotesLocalHint" data-i18n="pdfKeepNotesLocalHint">If unchecked, this note is removed from this browser after printing.</p>
     <div class="dialog-actions">
       <button type="button" class="btn-ghost" id="pdfOptionsCancel" data-i18n="pdfOptionsCancel">Cancel</button>
       <button type="button" class="btn-primary" id="pdfOptionsExport" data-i18n="pdfOptionsExport">Print</button>
@@ -1476,8 +1517,7 @@ const STR = {
   pdfFooterLabel: ["Footer text","Fußzeilentext"],
   pdfFooterHint: ["Appears at the bottom left. Page numbers are always shown on the bottom right.","Links unten. Seitenzahlen stehen immer rechts unten."],
   pdfFooterPh: ["Confidential · Acme GmbH","Vertraulich · Firma GmbH"],
-  pdfKeepNotesLocal: ["Keep notes locally","Notizen lokal behalten"],
-  pdfKeepNotesLocalHint: ["If unchecked, this note is removed from this browser after printing.","Ohne Häkchen wird diese Notiz nach dem Drucken aus diesem Browser entfernt."],
+  pdfKeepNotesLocal: ["Keep note in local database.","Notiz in lokaler Datenbank behalten."],
   pdfOptionsCancel: ["Cancel","Abbrechen"],
   pdfOptionsExport: ["Print","Drucken"],
   shareDialogTitle: ["Before sharing","Vor dem Teilen"],
@@ -2585,25 +2625,44 @@ function setupDrag(topEl){
 }
 
 /* ------------------------------------------------------------
-   Focus mode — edit one TOP, the rest turn grey
+   Focus mode — edit one field; other editable fields turn grey
    ------------------------------------------------------------ */
 function setActiveTop(el){
   $$(".top").forEach(t => t.classList.toggle("active", t === el));
   document.body.classList.toggle("focusing", !!el);
 }
+function editableFieldFrom(node){
+  const el = node && node.nodeType === 3 ? node.parentElement : node;
+  if (!el) return null;
+  if (el === els.title || el === els.meta || el === els.headerTitle || el === els.people || el === els.headerPeople) return el;
+  if (!el.closest) return null;
+  if (el.closest("#docPeople")) return els.people;
+  if (el.closest("#headerPeople")) return els.headerPeople;
+  return el.closest("#docTitle, #docMeta, #headerTitle, .top-title, .body");
+}
+function setEditingField(field){
+  $$(".is-active-field").forEach(el => {
+    if (el !== field) el.classList.remove("is-active-field");
+  });
+  if (field) field.classList.add("is-active-field");
+  document.body.classList.toggle("field-editing", !!field);
+  const top = field && field.closest ? field.closest(".top") : null;
+  setActiveTop(top);
+}
 document.addEventListener("focusin", e => {
-  const top = e.target.closest(".top");
-  if (top) setActiveTop(top);
-  else if (e.target === els.title || e.target === els.meta || e.target === els.people || e.target === els.headerTitle || e.target === els.headerPeople) setActiveTop(null);
+  setEditingField(editableFieldFrom(e.target));
 });
 document.addEventListener("focusout", () => {
   setTimeout(() => {
-    if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest(".top"))
-      setActiveTop(null);
+    setEditingField(editableFieldFrom(document.activeElement));
   }, 0);
 });
 els.tops.addEventListener("mousedown", e => {
-  const top = e.target.closest(".top"); if (top) setActiveTop(top);
+  const field = editableFieldFrom(e.target);
+  if (field) setEditingField(field);
+  else {
+    const top = e.target.closest(".top"); if (top) setActiveTop(top);
+  }
 });
 
 /* ------------------------------------------------------------
@@ -3498,7 +3557,7 @@ document.addEventListener("keydown", e => {
       return;
     }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    setActiveTop(null); hideBubble(); return;
+    setEditingField(null); hideBubble(); return;
   }
   /* Tab moves to the next field: title, notes, then the next TOP.
      Shift+Tab walks back the same way. */
@@ -5145,10 +5204,10 @@ function createMinute(){
   history.replaceState(null, "", location.pathname);
   render(entry);
   renderLibrary();
-  setActiveTop(null);
+  setEditingField(null);
   setLibraryOpen(false);
   window.scrollTo(0, 0);
-  focusFirstTopTitleIfNoNotes();
+  focusCaret(els.title);
 }
 function deleteMinute(id){
   const idx = library.docs.findIndex(d => d.id === id);
@@ -5170,7 +5229,8 @@ function deleteMinute(id){
     }
     window.scrollTo(0, 0);
     captureShareBaseline();
-    focusFirstTopTitleIfNoNotes();
+    if (replacementId) focusCaret(els.title);
+    else focusFirstTopTitleIfNoNotes();
   }
   persistLibrary();
   renderLibrary();
@@ -5491,6 +5551,7 @@ function clearPrintedNote(id){
   if (pendingShare && pendingShare.id === id){
     discardPendingShare();
     const next = [...library.docs].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    let createdBlank = false;
     if (next){
       library.currentId = next.id;
       render(next);
@@ -5499,12 +5560,14 @@ function clearPrintedNote(id){
       library.docs.push(entry);
       library.currentId = entry.id;
       render(entry);
+      createdBlank = true;
     }
     persistLibrary();
     renderLibrary();
     window.scrollTo(0, 0);
     captureShareBaseline();
-    focusFirstTopTitleIfNoNotes();
+    if (createdBlank) focusCaret(els.title);
+    else focusFirstTopTitleIfNoNotes();
     return;
   }
   if (library.docs.some(d => d.id === id)) deleteMinute(id);
